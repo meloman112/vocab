@@ -80,6 +80,8 @@ export interface DeckProgress {
 }
 
 export interface Stats {
+  /** Слов в карточках. */
+  total: number;
   due_now: number;
   decks: DeckProgress[];
   /** Дней подряд с повторением; пропущенный день — уже 0. */

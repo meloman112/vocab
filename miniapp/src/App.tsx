@@ -57,6 +57,8 @@ export function App() {
   // Рейтинг открывается поверх экрана, а не вместо него: сессия под ним
   // остаётся смонтированной, и «Назад» возвращает в то же место.
   const [showBoard, setShowBoard] = useState(false);
+  // Тема, на которой открыть тетрадь; сбрасывается сменой вкладки.
+  const [grammarTopic, setGrammarTopic] = useState<string>();
   const { summary, reload } = useSummary();
   const appearance = useAppearance();
   // Панель вкладок — только на корне вкладки: внутри упражнения, теста и
@@ -94,7 +96,7 @@ export function App() {
       {tabbar && (
         <Tabbar className="tabbar">
           {TABS.map((t) => (
-            <Tabbar.Item key={t.id} className={tab === t.id ? 'tab tab--on' : 'tab'} text={t.text} selected={tab === t.id} onClick={() => setTab(t.id)}>
+            <Tabbar.Item key={t.id} className={tab === t.id ? 'tab tab--on' : 'tab'} text={t.text} selected={tab === t.id} onClick={() => { setGrammarTopic(undefined); setTab(t.id); }}>
               <span className="icon">{t.icon}</span>
             </Tabbar.Item>
           ))}
@@ -118,13 +120,14 @@ export function App() {
             onClass={() => setTab('class')}
             onCards={cards}
             onGrammar={() => setTab('grammar')}
+            onFirstTopic={() => { setGrammarTopic('present'); setTab('grammar'); }}
             onLeaderboard={openBoard}
             onAdmin={() => setFlow({ name: 'admin' })}
             onAbout={() => setFlow({ name: 'about' })}
           />
         );
       case 'grammar':
-        return <GrammarScreen />;
+        return <GrammarScreen topic={grammarTopic} />;
       case 'words':
         return (
           <WordsScreen

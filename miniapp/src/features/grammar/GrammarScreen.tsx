@@ -22,9 +22,9 @@ type View =
   | { name: 'run'; keys: string[]; title: string; review: boolean; back: View; nonce: number };
 
 /** Тетрадь: темы → упражнения → задания по одному, итоги и работа над ошибками. */
-export function GrammarScreen() {
+export function GrammarScreen({ topic }: { topic?: string }) {
   const { data, error } = useGrammar();
-  const [view, setView] = useState<View>({ name: 'home' });
+  const [view, setView] = useState<View>(topic ? { name: 'topic', id: topic } : { name: 'home' });
   const [toastText, setToastText] = useState('');
 
   const toast = useCallback((text: string) => setToastText(text), []);

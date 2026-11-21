@@ -1,0 +1,71 @@
+/* Поверх вкладок и панели: пока знакомимся, остальное не нужно. */
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  background: var(--tg-theme-bg-color, #fff);
+}
+
+.welcome__go {
+  flex: none;
+}
+
+.welcome__skip {
+  align-self: flex-end;
+  border: 0;
+  background: none;
+  padding: 8px 4px;
+  font: inherit;
+  color: var(--tg-theme-hint-color, #999);
+}
+
+.welcome__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.welcome__icon {
+  font-size: 64px;
+  line-height: 1;
+}
+
+.welcome__text {
+  color: var(--tg-theme-hint-color, #777);
+  line-height: 1.45;
+}
+
+.welcome__dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.welcome__dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tg-theme-hint-color, #ccc);
+  opacity: 0.35;
+}
+
+.welcome__dots i.on {
+  opacity: 1;
+  background: var(--tg-theme-button-color, #2481cc);
+}
+
+.first-step--done {
+  opacity: 0.55;
+}
+
+.first-step__check {
+  color: var(--tg-theme-button-color, #2481cc);
+  font-weight: 600;
+}
