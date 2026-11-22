@@ -34,9 +34,13 @@ def spread(rows: list[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
 
 
 def choices(
-    card: Mapping[str, Any], pool: Sequence[Mapping[str, Any]], field: str, rng: random.Random
+    card: Mapping[str, Any], pool: Sequence[Mapping[str, Any]], field: str, rng: random.Random,
+    count: int = CHOICES,
 ) -> list[str]:
-    """Правильный ответ и до трёх неправильных, перемешанные.
+    """Правильный ответ и до count - 1 неправильных, перемешанные.
+
+    Тренировка просит с запасом и сама выбирает три при каждом показе:
+    одни и те же варианты на одних местах запоминаются картинкой, а не словом.
 
     field — что показывать: translation (EN→RU) или lemma (RU→EN). Сначала
     берутся слова той же части речи: глагол среди существительных угадывается
@@ -55,7 +59,7 @@ def choices(
         if taken & meanings(word["translation"]):
             continue
         picked.append(option)
-        if len(picked) == CHOICES - 1:
+        if len(picked) == count - 1:
             break
     options = [correct, *picked]
     rng.shuffle(options)

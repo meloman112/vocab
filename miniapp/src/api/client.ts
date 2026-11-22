@@ -85,8 +85,8 @@ export const api = {
 
   unknown: (cardId: number) => send<void>('DELETE', `/cards/${cardId}/known`),
 
-  quiz: (mode: QuizSource, limit: number) =>
-    request<{ cards: QuizCard[] }>(`/quiz?mode=${mode}&limit=${limit}`),
+  quiz: (mode: QuizSource, limit: number, choices = 4) =>
+    request<{ cards: QuizCard[] }>(`/quiz?mode=${mode}&limit=${limit}&choices=${choices}`),
 
   report: (wordId: number, reason: ReportReason) =>
     send<void>('POST', '/reports', { word_id: wordId, reason }),

@@ -8,6 +8,7 @@ from html import escape
 from typing import Literal
 from zoneinfo import ZoneInfo
 
+import asyncpg
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 
 from .. import dictionary, enrich, grammar, lexicon, quiz, repo, srs
@@ -24,6 +25,9 @@ DISCOVER_LIMIT = 10
 # Новых слов в день, считая свои: 41 за день у живого ученика дали четверть
 # «не помню» назавтра. 15 — потолок, при котором слова ещё держатся.
 NEW_PER_DAY = 15
+# Новых слов в тренировке: словарь растёт каждый день, даже когда
+# повторять есть что — иначе до новых очередь не доходит.
+LEARN_NEW = 3
 LEADERBOARD_SIZE = 10
 # Глаголов в одной игре: хватает на минуту и влезает в 1 КБ данных виджета.
 VERBS_GAME = 12
@@ -184,13 +188,17 @@ async def get_quiz(
     request: Request,
     mode: Literal["any", "irregular", "cloze", "learn"] = "any",
     limit: int = Query(default=10, ge=1, le=50),
+    choices: int = Query(default=quiz.CHOICES, ge=2, le=8),
     user_id: int = Depends(current_user),
 ) -> schemas.QuizOut:
     """Карточки для теста вместе с вариантами ответа. Ответ теста — обычный
     POST /review: оценку ставит не человек, а проверка ответа."""
     fetch = limit * CLOZE_OVERSAMPLE if mode == "cloze" else limit
     async with request.app.state.pool.acquire() as conn:
-        rows = await repo.quiz_cards(conn, user_id, mode if mode in repo.QUIZ_FILTERS else "any", fetch)
+        if mode == "learn":
+            rows = await _learn_rows(conn, user_id, limit)
+        else:
+            rows = await repo.quiz_cards(conn, user_id, mode if mode in repo.QUIZ_FILTERS else "any", fetch)
         pool = await repo.distractors(conn, DISTRACTOR_POOL)
     rng = random.Random()
     cards = []
@@ -202,11 +210,24 @@ async def get_quiz(
             **dict(row),
             top=lexicon.rank_label(row["zipf"], row["level"]),
             remembered_due=srs.review(row, srs.REMEMBERED)["due"],
-            choices_ru=quiz.choices(row, pool, "translation", rng),
-            choices_en=quiz.choices(row, pool, "lemma", rng),
+            choices_ru=quiz.choices(row, pool, "translation", rng, choices),
+            choices_en=quiz.choices(row, pool, "lemma", rng, choices),
             cloze=gap,
         ))
     return schemas.QuizOut(cards=cards[:limit])
+
+
+async def _learn_rows(conn: asyncpg.Connection, user_id: int, limit: int) -> list[asyncpg.Record]:
+    """Своих невиданных слов не хватило на LEARN_NEW — недостающие из общего
+    словаря, в пределах дневной нормы новых. Они встают вместо тех, что
+    подошли бы раньше срока: тех в конце выборки."""
+    rows = await repo.learn_cards(conn, user_id, limit, LEARN_NEW)
+    missing = LEARN_NEW - sum(r["last_review"] is None for r in rows)
+    left = NEW_PER_DAY - await repo.new_today(conn, user_id, settings().tz)
+    if missing <= 0 or left <= 0:
+        return rows
+    added = await repo.discover(conn, user_id, min(missing, left))
+    return [*rows[: limit - len(added)], *added]
 
 
 @router.post("/reports", status_code=status.HTTP_204_NO_CONTENT)

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../../api/client';
 import { notify } from '../../lib/telegram';
 import { WRONG } from './check';
-import { answer, dots, type Item, LEARN_SIZE, progress, spread, start } from './learn';
+import { answer, dots, type Item, LEARN_CHOICES, LEARN_SIZE, progress, spread, start } from './learn';
 import type { Result } from './useQuizSession';
 
 type Phase = 'loading' | 'error' | 'empty' | 'play' | 'done';
@@ -26,7 +26,7 @@ export function useLearnSession() {
     setSyncErrors(0);
     pending.current = [];
     try {
-      const { cards } = await api.quiz('learn', LEARN_SIZE);
+      const { cards } = await api.quiz('learn', LEARN_SIZE, LEARN_CHOICES);
       const items = spread(cards.filter((card) => card.choices_ru.length >= 2).map(start));
       setQueue(items);
       setWords(items.length);

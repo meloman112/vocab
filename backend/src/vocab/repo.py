@@ -629,12 +629,6 @@ async def weak_cards(
 QUIZ_FILTERS = {
     "any": "c.last_review is not null",
     "irregular": IRREGULAR_VERB,
-    "learn": "true",
-}
-# Тренировка: сначала то, что пора повторить, потом новые (ещё ни разу
-# не повторённые), потом то, что подойдёт раньше всего.
-QUIZ_ORDER = {
-    "learn": "case when c.last_review is null then 1 when c.due <= now() then 0 else 2 end, c.due",
 }
 
 
@@ -642,15 +636,35 @@ async def quiz_cards(
     conn: asyncpg.Connection, user_id: int, mode: str, limit: int
 ) -> list[asyncpg.Record]:
     """Сначала то, что пора повторять, потом то, что подойдёт раньше всего:
-    тест засчитывается как повторение, и раньше срока FSRS это учитывает.
-    Тренировка (learn) берёт и новые слова — см. QUIZ_ORDER."""
+    тест засчитывается как повторение, и раньше срока FSRS это учитывает."""
     return await conn.fetch(
         f"{CARD_SELECT} where c.user_id = $1 and not w.banned and c.known_at is null"
-        f" and {QUIZ_FILTERS[mode]}"
-        f" order by {QUIZ_ORDER.get(mode, 'c.due')} limit $2",
+        f" and {QUIZ_FILTERS[mode]} order by c.due limit $2",
         user_id,
         limit,
     )
+
+
+async def learn_cards(
+    conn: asyncpg.Connection, user_id: int, limit: int, new: int
+) -> list[asyncpg.Record]:
+    """Тренировка: пора повторить — вперемешку, но с местом под new ещё не
+    виденных. Когда должников больше, чем мест, по порядку срока выходили бы
+    одни и те же слова, добавленные пачкой, а до новых очередь не доходила.
+    Не хватило — добираются те, что подойдут раньше всего."""
+    base = f"{CARD_SELECT} where c.user_id = $1 and not w.banned and c.known_at is null"
+    due = await conn.fetch(
+        f"{base} and c.last_review is not null and c.due <= now() order by random() limit $2",
+        user_id, max(0, limit - new),
+    )
+    fresh = await conn.fetch(
+        f"{base} and c.last_review is null order by random() limit $2", user_id, limit - len(due),
+    )
+    soon = await conn.fetch(
+        f"{base} and c.last_review is not null and c.due > now() order by c.due limit $2",
+        user_id, limit - len(due) - len(fresh),
+    )
+    return [*due, *fresh, *soon]
 
 
 async def distractors(conn: asyncpg.Connection, limit: int) -> list[asyncpg.Record]:

@@ -29,6 +29,11 @@ def test_choices_prefer_same_part_of_speech():
     assert set(options) == {"big", "small", "red", "old"}
 
 
+def test_choices_with_reserve_for_training():
+    options = choices(CARD, POOL, "lemma", random.Random(1), count=6)
+    assert set(options) == {"big", "small", "red", "old", "run"}
+
+
 def test_choices_survive_tiny_pool():
     assert choices(CARD, [], "translation", random.Random(1)) == ["большой, крупный"]
 

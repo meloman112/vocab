@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { QuizCard, Rating } from '../../../api/types';
 import { celebrate } from '../../../lib/celebrate';
 import { speak } from '../../../lib/speech';
+import { shuffle } from '../../../lib/shuffle';
 import { notify } from '../../../lib/telegram';
 import { POS_HINTS, title } from '../../../lib/word';
 import { ALMOST, RIGHT, WRONG } from '../check';
@@ -31,8 +32,13 @@ export function Choice({ card, direction, listen = false, onDone }: Props) {
   const [revealed, setRevealed] = useState(!listen);
   const timer = useRef<number>();
 
-  const options = direction === 'en-ru' ? card.choices_ru : card.choices_en;
   const correct = direction === 'en-ru' ? card.translation : card.word;
+  // Каждый показ — свои варианты на своих местах: иначе со второго раза
+  // запоминается «второй сверху», а не слово. С сервера их бывает с запасом.
+  const [options] = useState(() => {
+    const all = direction === 'en-ru' ? card.choices_ru : card.choices_en;
+    return shuffle([correct, ...shuffle(all.filter((o) => o !== correct)).slice(0, 3)]);
+  });
 
   useEffect(() => {
     if (listen) speak(card.word);
