@@ -62,7 +62,7 @@ export function GrammarScreen({ topic }: { topic?: string }) {
 
   const run = (keys: string[], title: string, review: boolean) =>
     setView({ name: 'run', keys, title, review, back: view.name === 'run' ? view.back : view, nonce: Date.now() });
-  const startMistakes = () => run(mistakes(), 'Работа над ошибками', true);
+  const startMistakes = () => run(shuffle(mistakes()), 'Работа над ошибками', true);
   const startMix = () => run(shuffle(solved()).slice(0, MIX_SIZE), 'Вперемешку', true);
 
   const tenses = ladder(knownTenses(book, results));
