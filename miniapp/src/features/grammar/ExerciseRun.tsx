@@ -8,7 +8,7 @@ import { shuffle } from '../../lib/shuffle';
 import { impact, notify, useNoVerticalSwipes } from '../../lib/telegram';
 import { FeedbackForm } from '../about/FeedbackForm';
 import { capitalizeAt, partsOf, ruleFor, slotsOf } from './book';
-import { bracketLabel, diagnose, norm, type Diagnosis, type Slot } from './engine';
+import { bracketLabel, diagnose, norm, TENSES, type Diagnosis, type Slot, type Tense } from './engine';
 import { RunSummary } from './RunSummary';
 import type { Grammar } from './useGrammar';
 
@@ -232,6 +232,9 @@ export function ExerciseRun(props: RunProps) {
       {/* key — задание: поля ввода неуправляемые и должны пересоздаваться. */}
       <section className="g-sheet" ref={sheetRef} key={`${key}-${mode}`}>
         <p className="g-task">{review ? `Упражнение ${ex.id}. ${ex.task}` : ex.task}</p>
+        {ex.tenses && (
+          <p className="g-tenses">Времена: {[...ex.tenses].map((t) => TENSES[t as Tense].name).join(' · ')}</p>
+        )}
         {/* tr-tap: на телефоне слово переводится касанием — выделять долго. */}
         <div className="g-sent tr-tap">
           <span className="g-num">{item.n}.</span>
