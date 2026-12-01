@@ -6,10 +6,23 @@
 
 body {
   margin: 0;
+  /* На весь экран сверху лежат статус-бар и кнопки Telegram: отступ на их
+     высоту ставит сам Telegram, в обычном окне он нулевой. */
+  --top-inset: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+  padding-top: var(--top-inset);
+  /* На весь экран компьютера строки во всю ширину не прочесть: колонка
+     по центру, а полосы у края экрана отступают до неё на --side. */
+  --column: 720px;
+  --side: max(0px, (100vw - var(--column)) / 2);
   background: var(--page);
   color: var(--tg-theme-text-color);
   font-family: Manrope, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  max-width: var(--column);
+  margin-inline: auto;
 }
 
 body,
@@ -94,7 +107,7 @@ body[data-theme='dark'] {
 .screen {
   /* dvh, а не vh: в Telegram высота вьюпорта меняется при разворачивании,
      и на vh нижние кнопки уезжают под край экрана. */
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--top-inset));
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -400,7 +413,7 @@ body[data-theme='dark'] {
 }
 
 .tabs .screen {
-  min-height: calc(100dvh - var(--tabbar));
+  min-height: calc(100dvh - var(--top-inset) - var(--tabbar));
 }
 
 /* telegram-ui не оставляет места под полоску «домой» iPhone: подписи ложились
@@ -412,6 +425,7 @@ body[data-theme='dark'] {
   box-shadow: 0 -1px 0 var(--line);
   --bottom-inset: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
   padding-bottom: max(var(--bottom-inset), 8px);
+  padding-inline: var(--side);
 }
 
 /* Со штатными полями в 16px «Грамматика» на узком телефоне обрезается. */

@@ -126,7 +126,7 @@
 /* Таймер контрольной не уезжает при прокрутке. */
 .t-timer {
   position: sticky;
-  top: 0;
+  top: var(--top-inset);
   z-index: 2;
   margin: -16px -16px 0;
   padding: 10px 16px;

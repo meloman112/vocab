@@ -6,7 +6,8 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  padding: calc(16px + var(--top-inset)) 16px calc(24px + env(safe-area-inset-bottom));
+  padding-inline: calc(16px + var(--side));
   background: var(--tg-theme-bg-color, #fff);
 }
 

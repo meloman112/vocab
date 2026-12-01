@@ -39,6 +39,7 @@ interface TelegramWebApp {
   initDataUnsafe?: { start_param?: string };
   ready(): void;
   expand(): void;
+  requestFullscreen?(): void;
   isVersionAtLeast(version: string): boolean;
   openTelegramLink(url: string): void;
   disableVerticalSwipes?(): void;
@@ -108,6 +109,7 @@ export function initTelegram(): void {
   onTheme(applyTheme);
   webApp?.ready();
   webApp?.expand();
+  if (webApp?.isVersionAtLeast('8.0')) webApp.requestFullscreen?.();
 }
 
 const query = new URLSearchParams(window.location.search);
