@@ -403,3 +403,26 @@ export interface StudentTest {
   answers: string[] | null;
   marks: boolean[] | null;
 }
+
+export type StoryLevel = 'A2' | 'B1' | 'B2';
+
+/** Слово-подсказка под предложением рассказа. */
+export interface Gloss {
+  ru: string;
+  en: string;
+}
+
+export interface StorySentence {
+  ru: string;
+  /** Образец перевода: ученику показывается после проверки. */
+  en: string;
+  topic: string;
+  words: Gloss[];
+}
+
+export interface TranslationVerdict {
+  ok: boolean;
+  fixed: string;
+  mistakes: { wrong: string; right: string; why: string }[];
+  tip: string;
+}

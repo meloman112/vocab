@@ -1,0 +1,259 @@
+/* Перевод с русского: цвета и лист — из тетради (grammar.css). */
+
+.st-setup {
+  padding-bottom: 110px;
+}
+
+.st-setup h3 {
+  margin: 14px 16px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--g-muted);
+}
+
+.st-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 16px;
+}
+
+.st-chips button {
+  padding: 7px 12px;
+  border: 1px solid var(--g-line);
+  border-radius: 10px;
+  font: 500 14px var(--tgui--font-family);
+  color: var(--g-ink);
+  background: var(--g-bg);
+  cursor: pointer;
+}
+
+.st-chips button.on {
+  border-color: var(--g-pen);
+  color: var(--g-pen);
+  background: var(--g-pen-soft);
+}
+
+.st-mine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 16px 0;
+  font-size: 15px;
+}
+
+.st-mine input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--g-pen);
+}
+
+.st-note {
+  margin: 8px 16px 0;
+  font-size: 13px;
+  color: var(--g-muted);
+}
+
+.st-note.bad {
+  color: var(--g-red);
+}
+
+.g-sheet .st-note {
+  margin: 0;
+}
+
+.st-run {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 12px 110px;
+}
+
+.st-top {
+  display: grid;
+  gap: 6px;
+  padding: 4px 4px 0;
+}
+
+.st-prev {
+  margin: 0;
+  font-size: 14px;
+  color: var(--g-muted);
+}
+
+.st-ru {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+.st-gloss {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.st-gloss li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.st-gloss span {
+  color: var(--g-muted);
+}
+
+.st-gloss b {
+  font-weight: 600;
+  color: var(--g-pen);
+}
+
+.st-gloss button {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--g-line);
+  border-radius: 8px;
+  font: 600 16px/1 var(--tgui--font-family);
+  color: var(--g-pen);
+  background: var(--g-bg);
+  cursor: pointer;
+}
+
+.st-gloss button:disabled {
+  color: var(--g-ok);
+  cursor: default;
+}
+
+.st-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1.5px solid var(--g-line);
+  border-radius: 12px;
+  font: 400 17px/1.4 var(--tgui--font-family);
+  color: var(--g-pen);
+  background: var(--g-bg);
+  resize: vertical;
+}
+
+.st-input:focus {
+  outline: none;
+  border-color: var(--g-pen);
+}
+
+.st-verdict {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--g-red-soft);
+}
+
+.st-verdict.ok {
+  background: var(--g-ok-soft);
+}
+
+.st-verdict p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.st-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 700;
+  color: var(--g-red);
+}
+
+.ok .st-head {
+  color: var(--g-ok);
+}
+
+.st-head small {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--g-muted);
+}
+
+.st-mistake s {
+  color: var(--g-red);
+}
+
+.st-mistake b {
+  color: var(--g-ok);
+}
+
+.st-mistake span {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+}
+
+.st-line small {
+  display: block;
+  font-size: 12px;
+  color: var(--g-muted);
+}
+
+.st-tip {
+  font-size: 14px;
+  font-style: italic;
+}
+
+.st-topics {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st-topics li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--g-bg);
+}
+
+.st-topics li b {
+  color: var(--g-ok);
+}
+
+.st-topics li.weak b {
+  color: var(--g-red);
+}
+
+.st-story {
+  display: grid;
+  gap: 8px;
+}
+
+.st-story p {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--g-ok);
+  border-radius: 0 12px 12px 0;
+  font-size: 14px;
+  color: var(--g-muted);
+  background: var(--g-bg);
+}
+
+.st-story p.bad {
+  border-left-color: var(--g-red);
+}
+
+.st-story span {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--g-ink);
+}

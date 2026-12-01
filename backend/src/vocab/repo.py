@@ -570,6 +570,19 @@ async def drill_verbs(conn: asyncpg.Connection, user_id: int, limit: int) -> lis
     )
 
 
+async def learning_words(conn: asyncpg.Connection, user_id: int, limit: int) -> list[str]:
+    """Случайные слова, которые ученик сейчас учит: их вплетают в рассказ для перевода."""
+    rows = await conn.fetch(
+        """
+        select w.lemma from cards c join words w on w.id = c.word_id
+        where c.user_id = $1 and c.known_at is null and not w.banned
+        order by random() limit $2
+        """,
+        user_id, limit,
+    )
+    return [r["lemma"] for r in rows]
+
+
 async def frequent_verbs(conn: asyncpg.Connection, limit: int) -> list[asyncpg.Record]:
     """Случайные из 80 самых частых неправильных глаголов: go и take, а не forsake."""
     return await conn.fetch(

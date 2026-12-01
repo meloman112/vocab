@@ -1,7 +1,9 @@
 """Ручки тетради и учителя. Ответ ученика проверяет мини-апп: движок с
 ключами живёт там, сюда приходит уже итог задания и его ошибки."""
 
+import asyncio
 import logging
+import secrets
 import time
 from collections import defaultdict
 
@@ -20,6 +22,7 @@ log = logging.getLogger(__name__)
 
 COMMON_MISTAKES = 30
 DRILL_VERBS = 40
+STORY_WORDS = 6
 
 
 def _known(item: str) -> grammar.Item:
@@ -113,6 +116,50 @@ async def recheck(
             scope = None if settings().is_admin(who.tg_id) else user_id
             await repo.accept_answer(conn, body.item, body.slot, answer, scope)
     return schemas.RecheckOut(**verdict)
+
+
+# Рассказ пишется дольше, чем прокси держит запрос (60 с): запуск и опрос.
+_stories: dict[str, asyncio.Task[list[dict]]] = {}
+
+
+@router.post("/grammar/story", response_model=schemas.ConvertJob)
+async def make_story(
+    body: schemas.StoryRequest, request: Request, user_id: int = Depends(current_user)
+) -> schemas.ConvertJob:
+    """Рассказ для перевода с русского на выбранные темы тетради."""
+    words: list[str] = []
+    if body.mine:
+        async with request.app.state.pool.acquire() as conn:
+            words = await repo.learning_words(conn, user_id, STORY_WORDS)
+    job = secrets.token_urlsafe(16)
+    _stories[job] = asyncio.create_task(enrich.story(settings(), body.level, body.topics, body.theme, words))
+    return schemas.ConvertJob(job=job)
+
+
+@router.get("/grammar/story/{job}", response_model=list[schemas.StorySentence] | None)
+async def story_result(job: str, _: int = Depends(current_user)) -> list[schemas.StorySentence] | None:
+    """null — ИИ ещё пишет."""
+    task = _stories.get(job)
+    if task is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Рассказ потерялся, начни ещё раз")
+    if not task.done():
+        return None
+    del _stories[job]
+    try:
+        return [schemas.StorySentence(**s) for s in task.result()]
+    except enrich.EnrichError as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ИИ не составил рассказ, попробуй ещё раз") from exc
+
+
+@router.post("/grammar/story/check", response_model=schemas.TranslationVerdict)
+async def check_translation(
+    body: schemas.TranslationCheck, _: int = Depends(current_user)
+) -> schemas.TranslationVerdict:
+    try:
+        verdict = await enrich.check_translation(settings(), body.ru, body.topic, body.en, " ".join(body.answer.split()))
+    except enrich.EnrichError as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ИИ не ответил, попробуй ещё раз") from exc
+    return schemas.TranslationVerdict(**verdict)
 
 
 @router.post("/grammar/import", response_model=schemas.ImportOut)

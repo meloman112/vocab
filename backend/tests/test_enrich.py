@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from vocab.enrich import _parse_as, parse_phrases, parse_recheck, parse_translation, parse_word
+from vocab.enrich import _parse_as, parse_check, parse_phrases, parse_recheck, parse_story, parse_translation, parse_word
 
 
 def test_translation_is_trimmed():
@@ -130,3 +130,36 @@ def test_contrast_drops_the_word_itself():
 
     raw = {"others": [{"word": "Market", "note": "рынок"}, {"word": "mark", "note": "отметка"}], "quiz": None}
     assert [o["word"] for o in parse_contrast(json.dumps(raw), "market")["others"]] == ["mark"]
+
+
+def test_story_drops_empty_sentences_and_words():
+    story = parse_story(json.dumps({"sentences": [
+        {"ru": " Я  обычно встаю рано. ", "en": "I usually get up early.", "topic": "Present Simple",
+         "words": [{"ru": "вставать", "en": "get up"}, {"ru": "", "en": "x"}]},
+        {"ru": "", "en": "Empty."},
+        {"ru": "Сейчас идёт дождь.", "en": "It is raining now.", "topic": "Present Continuous"},
+        {"ru": "Завтра будет солнечно.", "en": "It will be sunny tomorrow.", "topic": "Future Simple", "words": []},
+    ]}))
+    assert [s["ru"] for s in story] == ["Я обычно встаю рано.", "Сейчас идёт дождь.", "Завтра будет солнечно."]
+    assert story[0]["words"] == [{"ru": "вставать", "en": "get up"}]
+    assert story[1]["words"] == []
+
+
+def test_too_short_story_raises():
+    with pytest.raises(ValueError):
+        parse_story('{"sentences": [{"ru": "Привет.", "en": "Hi."}]}')
+
+
+def test_check_keeps_only_explained_mistakes():
+    verdict = parse_check(json.dumps({
+        "ok": False, "fixed": "When they  arrive, we will wait.",
+        "mistakes": [{"wrong": "will arrive", "right": "arrive", "why": "После when — Present Simple."},
+                     {"wrong": "a", "right": "the", "why": ""}],
+    }))
+    assert verdict == {"ok": False, "fixed": "When they arrive, we will wait.", "tip": "",
+                       "mistakes": [{"wrong": "will arrive", "right": "arrive", "why": "После when — Present Simple."}]}
+
+
+def test_check_without_verdict_raises():
+    with pytest.raises(ValueError):
+        parse_check('{"fixed": "x"}')

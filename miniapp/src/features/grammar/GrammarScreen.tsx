@@ -10,6 +10,7 @@ import { DrillScreen } from './DrillScreen';
 import { knownTenses, ladder } from './drill';
 import { TENSES, type Tense } from './engine';
 import { ExerciseRun } from './ExerciseRun';
+import { StoryScreen } from './StoryScreen';
 import { useGrammar } from './useGrammar';
 import './grammar.css';
 
@@ -19,6 +20,7 @@ type View =
   | { name: 'home' }
   | { name: 'topic'; id: string }
   | { name: 'drill'; back: View }
+  | { name: 'story'; back: View }
   | { name: 'run'; keys: string[]; title: string; review: boolean; back: View; nonce: number };
 
 /** Тетрадь: темы → упражнения → задания по одному, итоги и работа над ошибками. */
@@ -35,7 +37,7 @@ export function GrammarScreen({ topic }: { topic?: string }) {
   }, [toastText]);
 
   const back = useCallback(() => {
-    if (view.name === 'run' || view.name === 'drill') setView(view.back);
+    if (view.name === 'run' || view.name === 'drill' || view.name === 'story') setView(view.back);
     else setView({ name: 'home' });
   }, [view]);
   useBackButton(view.name === 'home' ? null : back);
@@ -69,6 +71,8 @@ export function GrammarScreen({ topic }: { topic?: string }) {
 
   const content = (() => {
     switch (view.name) {
+      case 'story':
+        return <StoryScreen onHome={() => setView(view.back)} toast={toast} />;
       case 'drill':
         return <DrillScreen book={book} results={results} onHome={() => setView(view.back)} />;
       case 'run':
@@ -83,7 +87,7 @@ export function GrammarScreen({ topic }: { topic?: string }) {
       }
       case 'home':
         return <Home book={book} results={results} wrong={mistakes().length} solved={solved().length}
-          tenses={tenses} onDrill={() => setView({ name: 'drill', back: view })} onTopic={(id) => setView({ name: 'topic', id })} onMistakes={startMistakes} onMix={startMix} toast={toast} />;
+          tenses={tenses} onDrill={() => setView({ name: 'drill', back: view })} onStory={() => setView({ name: 'story', back: view })} onTopic={(id) => setView({ name: 'topic', id })} onMistakes={startMistakes} onMix={startMix} toast={toast} />;
     }
   })();
 
@@ -126,13 +130,14 @@ interface HomeProps {
   solved: number;
   tenses: Tense[];
   onDrill: () => void;
+  onStory: () => void;
   onTopic: (id: string) => void;
   onMistakes: () => void;
   onMix: () => void;
   toast: (text: string) => void;
 }
 
-function Home({ book, results, wrong, solved, tenses, onDrill, onTopic, onMistakes, onMix, toast }: HomeProps) {
+function Home({ book, results, wrong, solved, tenses, onDrill, onStory, onTopic, onMistakes, onMix, toast }: HomeProps) {
   const [sending, setSending] = useState(false);
   const all = useMemo(() => [...book.exercises.keys()], [book]);
   const total = countDone(book, all, results);
@@ -170,6 +175,13 @@ function Home({ book, results, wrong, solved, tenses, onDrill, onTopic, onMistak
             <small>один глагол во всех временах: {tenses.map((t) => TENSES[t].name).join(' → ')}</small>
           </div>
           <span>✎</span>
+        </button>
+        <button type="button" className="g-review mix" onClick={onStory}>
+          <div>
+            Перевод с русского
+            <small>ИИ пишет рассказ на твои темы, ты переводишь, он разбирает ошибки</small>
+          </div>
+          <span>✍</span>
         </button>
           {wrong > 0 && (
             <button type="button" className="g-review" onClick={onMistakes}>

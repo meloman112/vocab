@@ -429,6 +429,49 @@ class RecheckOut(BaseModel):
     why: str
 
 
+Short = Annotated[str, Field(min_length=1, max_length=60)]
+
+
+class StoryRequest(BaseModel):
+    level: Literal["A2", "B1", "B2"]
+    topics: list[Short] = Field(min_length=1, max_length=8)
+    theme: Short
+    mine: bool
+
+
+class Gloss(BaseModel):
+    ru: str
+    en: str
+
+
+class StorySentence(BaseModel):
+    ru: str
+    en: str
+    topic: str
+    words: list[Gloss]
+
+
+class TranslationCheck(BaseModel):
+    # Предложение и образец присылает мини-апп: рассказ нигде не хранится.
+    ru: str = Field(min_length=1, max_length=400)
+    topic: str = Field(max_length=60)
+    en: str = Field(min_length=1, max_length=400)
+    answer: str = Field(min_length=1, max_length=400)
+
+
+class TranslationMistake(BaseModel):
+    wrong: str
+    right: str
+    why: str
+
+
+class TranslationVerdict(BaseModel):
+    ok: bool
+    fixed: str
+    mistakes: list[TranslationMistake]
+    tip: str
+
+
 class GrammarResult(BaseModel):
     clean: bool
     was_wrong: bool

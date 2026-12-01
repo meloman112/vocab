@@ -10,6 +10,9 @@ import type {
   RecheckOut,
   GrammarContent,
   GrammarProgress,
+  StoryLevel,
+  StorySentence,
+  TranslationVerdict,
   Leaderboard,
   Lookup,
   PdfExercise,
@@ -111,6 +114,17 @@ export const api = {
       send<RecheckOut>('POST', '/grammar/recheck', body),
     import: (items: Record<string, unknown>) => send<{ imported: number }>('POST', '/grammar/import', { items }),
     pdf: (exercises: PdfExercise[]) => send<void>('POST', '/grammar/pdf', { exercises }),
+    /** Рассказ пишется дольше 60 с, которые держит прокси, — поэтому запуск и опрос. */
+    story: async (setup: { topics: string[]; level: StoryLevel; theme: string; mine: boolean }) => {
+      const { job } = await send<{ job: string }>('POST', '/grammar/story', setup);
+      for (;;) {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        const story = await request<StorySentence[] | null>(`/grammar/story/${job}`);
+        if (story) return story;
+      }
+    },
+    checkTranslation: (body: { ru: string; topic: string; en: string; answer: string }) =>
+      send<TranslationVerdict>('POST', '/grammar/story/check', body),
   },
 
   teacher: {

@@ -111,6 +111,48 @@ RECHECK_PROMPT = """\
 Отвечай только JSON-объектом {"ok": true|false, "why": "..."}, в why —
 одно-два коротких предложения по-русски для ученика.
 """
+STORY_PROMPT = """\
+Ты учитель английского. Составь связный мини-рассказ на русском из 8
+предложений: ученик будет переводить его на английский по одному
+предложению. Тебе пришлют уровень (CEFR), грамматические темы, тему
+рассказа и, может быть, английские слова, которые ученик сейчас учит.
+
+Каждое предложение по-русски должно естественно требовать одной из тем:
+маркеры «сейчас», «обычно», «завтра», «когда приедем» подсказывают время
+по смыслу, а не прямо. Распредели темы примерно поровну. Длина и лексика —
+по уровню: A2 — до 10 слов, B1 — до 15, B2 — сложнее, с придаточными.
+Слова ученика, если они есть, вставь в 3-5 предложений по смыслу.
+
+Для каждого предложения:
+ru — предложение по-русски;
+en — естественный перевод, точно по смыслу ru, без лишних слов;
+  перепроверь в нём грамматику и выбор слов (lend, а не borrow me);
+topic — какая из присланных тем здесь тренируется, ровно как в списке;
+words — 1-3 слова или выражения из этого предложения, которые ученик
+  этого уровня может не знать: {"ru": как в предложении, "en": как в en}.
+  Простые слова (дом, погода, идти) не давай; нет трудных — [].
+
+Отвечай только JSON-объектом {"sentences": [...]}.
+"""
+
+CHECK_PROMPT = """\
+Ты учитель английского для русскоязычного ученика. Тебе пришлют
+предложение по-русски, грамматическую тему, образец перевода и перевод
+ученика. Образец — лишь один из вариантов: засчитывай любой правильный
+перевод, близкий по смыслу к русскому. Мелочи пунктуации и заглавные
+буквы не ошибка.
+
+Отвечай JSON-объектом:
+ok — true, если перевод верный и передаёт смысл;
+fixed — перевод ученика с минимальными исправлениями (если ok — как есть);
+mistakes — массив ошибок {"wrong": фрагмент ученика, "right": как надо,
+  "why": по-русски 1-2 предложения, как объясняет учитель: какое правило
+  и почему оно здесь, например «после when о будущем — Present Simple,
+  will только в главной части»}. Если ok — [];
+tip — по-русски одно короткое замечание, как сказать естественнее, или
+  пустая строка, если перевод и так хорош.
+"""
+
 CONTRAST_PROMPT = """\
 Ты помогаешь русскоязычному ученику уровня A2-B1 не путать английские слова.
 Тебе пришлют английское слово, часть речи и перевод. Отвечай только JSON-объектом:
@@ -384,3 +426,60 @@ async def recheck(cfg: Settings, task: str, sentence: str, key: list[str], answe
     except Exception as exc:  # noqa: BLE001 — причина уходит в лог, итог — в EnrichError
         log.warning("ИИ: перепроверка %r не удалась: %s", text, exc)
         raise EnrichError("ИИ не ответил") from exc
+
+
+def parse_story(content: str) -> list[dict[str, Any]]:
+    rows = json.loads(content)["sentences"]
+    story = [
+        {"ru": " ".join(str(r["ru"]).split()), "en": " ".join(str(r["en"]).split()),
+         "topic": str(r.get("topic") or "").strip(),
+         "words": [{"ru": str(w["ru"]).strip(), "en": str(w["en"]).strip()}
+                   for w in r.get("words") or [] if str(w.get("ru") or "").strip() and str(w.get("en") or "").strip()]}
+        for r in rows if str(r.get("ru") or "").strip() and str(r.get("en") or "").strip()
+    ]
+    if len(story) < 3:
+        raise ValueError(f"в рассказе {len(story)} предложений")
+    return story
+
+
+async def _once(cfg: Settings, system: str, user: str, parse, failed: str, timeout: float):
+    """Одна попытка: ученик ждёт и при отказе просто нажмёт ещё раз."""
+    if not cfg.deepseek_api_key:
+        raise EnrichError("DEEPSEEK_API_KEY пуст")
+    try:
+        return parse(await _chat(cfg, system, user, httpx.Timeout(timeout)))
+    except Exception as exc:  # noqa: BLE001 — причина уходит в лог, итог — в EnrichError
+        log.warning("ИИ: %s (%r): %s", failed, user, exc)
+        raise EnrichError(failed) from exc
+
+
+async def story(cfg: Settings, level: str, topics: list[str], theme: str, words: list[str]) -> list[dict[str, Any]]:
+    """Рассказ для перевода с русского: модель пишет его ~25 с, а под
+    нагрузкой общего сервера и дольше — мини-апп ждёт его опросом."""
+    text = f"Уровень: {level}\nТемы: {'; '.join(topics)}\nТема рассказа: {theme}"
+    if words:
+        text += f"\nСлова ученика: {', '.join(words)}"
+    return await _once(cfg, STORY_PROMPT, text, parse_story, "рассказ не составлен", 180.0)
+
+
+def parse_check(content: str) -> dict[str, Any]:
+    data = json.loads(content)
+    if not isinstance(data.get("ok"), bool):
+        raise ValueError("в ответе модели нет ok")
+    mistakes = [
+        {"wrong": str(m.get("wrong") or "").strip(), "right": str(m.get("right") or "").strip(),
+         "why": " ".join(str(m.get("why") or "").split())}
+        for m in data.get("mistakes") or []
+    ]
+    return {
+        "ok": data["ok"],
+        "fixed": " ".join(str(data.get("fixed") or "").split()),
+        "mistakes": [m for m in mistakes if m["why"]],
+        "tip": " ".join(str(data.get("tip") or "").split()),
+    }
+
+
+async def check_translation(cfg: Settings, ru: str, topic: str, en: str, answer: str) -> dict[str, Any]:
+    """Разбор перевода ученика, как у учителя: что не так и почему."""
+    text = f"По-русски: {ru}\nТема: {topic}\nОбразец: {en}\nУченик: {answer}"
+    return await _once(cfg, CHECK_PROMPT, text, parse_check, "перевод не проверен", 50.0)
