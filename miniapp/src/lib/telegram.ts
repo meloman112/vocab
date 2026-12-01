@@ -109,7 +109,10 @@ export function initTelegram(): void {
   onTheme(applyTheme);
   webApp?.ready();
   webApp?.expand();
-  if (webApp?.isVersionAtLeast('8.0')) webApp.requestFullscreen?.();
+  // На весь экран — только на телефоне: Telegram Desktop под Linux так окно
+  // не разворачивает, а мигает заголовком и просвечивает соседними окнами.
+  const phone = webApp?.platform === 'android' || webApp?.platform === 'ios';
+  if (phone && webApp?.isVersionAtLeast('8.0')) webApp.requestFullscreen?.();
 }
 
 const query = new URLSearchParams(window.location.search);
