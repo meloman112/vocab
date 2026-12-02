@@ -459,19 +459,6 @@ class TranslationCheck(BaseModel):
     answer: str = Field(min_length=1, max_length=400)
 
 
-class TranslationMistake(BaseModel):
-    wrong: str
-    right: str
-    why: str
-
-
-class TranslationVerdict(BaseModel):
-    ok: bool
-    fixed: str
-    mistakes: list[TranslationMistake]
-    tip: str
-
-
 class GrammarResult(BaseModel):
     clean: bool
     was_wrong: bool

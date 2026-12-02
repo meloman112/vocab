@@ -3,6 +3,7 @@
 import json
 import logging
 import re
+from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx
@@ -102,55 +103,19 @@ guessed: true, а в note коротко по-русски объясни, чт�
 """
 
 RECHECK_PROMPT = """\
-Ты проверяешь упражнение по грамматике английского. Тебе пришлют задание,
-предложение с пропуском (подсказка в скобках), ответ из ключа и ответ
-ученика. Ключ иногда знает не все верные ответы. Реши, верен ли ответ
-ученика в этом предложении: грамматически правильный, подходит по смыслу
-и выполняет задание (то время, тот глагол). Опечатка — это неверно.
-
-Отвечай только JSON-объектом {"ok": true|false, "why": "..."}, в why —
-одно-два коротких предложения по-русски для ученика.
-"""
-STORY_PROMPT = """\
-Ты учитель английского. Составь связный мини-рассказ на русском из 8
-предложений: ученик будет переводить его на английский по одному
-предложению. Тебе пришлют уровень (CEFR), грамматические темы, тему
-рассказа и, может быть, английские слова, которые ученик сейчас учит.
-
-Каждое предложение по-русски должно естественно требовать одной из тем:
-маркеры «сейчас», «обычно», «завтра», «когда приедем» подсказывают время
-по смыслу, а не прямо. Распредели темы примерно поровну. Длина и лексика —
-по уровню: A2 — до 10 слов, B1 — до 15, B2 — сложнее, с придаточными.
-Слова ученика, если они есть, вставь в 3-5 предложений по смыслу.
-
-Для каждого предложения:
-ru — предложение по-русски;
-en — естественный перевод, точно по смыслу ru, без лишних слов;
-  перепроверь в нём грамматику и выбор слов (lend, а не borrow me);
-topic — какая из присланных тем здесь тренируется, ровно как в списке;
-words — 1-3 слова или выражения из этого предложения, которые ученик
-  этого уровня может не знать: {"ru": как в предложении, "en": как в en}.
-  Простые слова (дом, погода, идти) не давай; нет трудных — [].
-
-Отвечай только JSON-объектом {"sentences": [...]}.
-"""
-
-CHECK_PROMPT = """\
 Ты учитель английского для русскоязычного ученика. Тебе пришлют
 предложение по-русски, грамматическую тему, образец перевода и перевод
 ученика. Образец — лишь один из вариантов: засчитывай любой правильный
 перевод, близкий по смыслу к русскому. Мелочи пунктуации и заглавные
 буквы не ошибка.
 
-Отвечай JSON-объектом:
-ok — true, если перевод верный и передаёт смысл;
-fixed — перевод ученика с минимальными исправлениями (если ok — как есть);
-mistakes — массив ошибок {"wrong": фрагмент ученика, "right": как надо,
-  "why": по-русски 1-2 предложения, как объясняет учитель: какое правило
-  и почему оно здесь, например «после when о будущем — Present Simple,
-  will только в главной части»}. Если ok — [];
-tip — по-русски одно короткое замечание, как сказать естественнее, или
-  пустая строка, если перевод и так хорош.
+Отвечай простым текстом, без markdown, построчно:
+первая строка — ВЕРНО или ОШИБКИ;
+дальше по строке на каждую ошибку: фрагмент ученика | как надо | почему —
+  одно короткое предложение по-русски, какое правило здесь действует,
+  например «после when о будущем — Present Simple»;
+последняя строка, только если есть что сказать: Совет: как сказать
+  естественнее, коротко.
 """
 
 CONTRAST_PROMPT = """\
@@ -287,21 +252,24 @@ async def _chat(cfg: Settings, system: str, user: str, timeout: httpx.Timeout = 
         in_flight -= 1
 
 
-async def _post(cfg: Settings, system: str, user: str, timeout: httpx.Timeout) -> str:
-    payload = {
+def _payload(cfg: Settings, system: str, user: str) -> dict[str, Any]:
+    return {
         "model": cfg.deepseek_model,
         "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": user},
         ],
-        # Строгий JSON на стороне API: без него модель периодически
-        # оборачивает ответ в ```json и парсер падает.
-        "response_format": {"type": "json_object"},
         "temperature": 0.3,
         # Qwen3 по умолчанию сначала рассуждает: при ~4 токенах в секунду
         # это минуты ожидания ради карточки, которую она пишет и без них.
         "chat_template_kwargs": {"enable_thinking": False},
     }
+
+
+async def _post(cfg: Settings, system: str, user: str, timeout: httpx.Timeout) -> str:
+    # Строгий JSON на стороне API: без него модель периодически
+    # оборачивает ответ в ```json и парсер падает.
+    payload = _payload(cfg, system, user) | {"response_format": {"type": "json_object"}}
     async with httpx.AsyncClient(base_url=cfg.deepseek_base_url, timeout=timeout) as client:
         response = await client.post(
             "/chat/completions",
@@ -310,6 +278,31 @@ async def _post(cfg: Settings, system: str, user: str, timeout: httpx.Timeout) -
         )
         response.raise_for_status()
         return response.json()["choices"][0]["message"]["content"]
+
+
+async def _lines(cfg: Settings, system: str, user: str, timeout: httpx.Timeout) -> AsyncIterator[str]:
+    """Ответ модели построчно, по мере того как она его пишет."""
+    global in_flight
+    in_flight += 1
+    try:
+        async with httpx.AsyncClient(base_url=cfg.deepseek_base_url, timeout=timeout) as client, client.stream(
+            "POST", "/chat/completions", json=_payload(cfg, system, user) | {"stream": True},
+            headers={"Authorization": f"Bearer {cfg.deepseek_api_key}"},
+        ) as response:
+            response.raise_for_status()
+            text = ""
+            async for event in response.aiter_lines():
+                if not event.startswith("data: ") or event == "data: [DONE]":
+                    continue
+                text += json.loads(event[6:])["choices"][0]["delta"].get("content") or ""
+                *done, text = text.split("\n")
+                for line in done:
+                    if line.strip():
+                        yield line.strip()
+            if text.strip():
+                yield text.strip()
+    finally:
+        in_flight -= 1
 
 
 async def _ask(cfg: Settings, system: str, user: str, parse):
@@ -462,24 +455,34 @@ async def story(cfg: Settings, level: str, topics: list[str], theme: str, words:
     return await _once(cfg, STORY_PROMPT, text, parse_story, "рассказ не составлен", 180.0)
 
 
-def parse_check(content: str) -> dict[str, Any]:
-    data = json.loads(content)
-    if not isinstance(data.get("ok"), bool):
-        raise ValueError("в ответе модели нет ok")
-    mistakes = [
-        {"wrong": str(m.get("wrong") or "").strip(), "right": str(m.get("right") or "").strip(),
-         "why": " ".join(str(m.get("why") or "").split())}
-        for m in data.get("mistakes") or []
-    ]
-    return {
-        "ok": data["ok"],
-        "fixed": " ".join(str(data.get("fixed") or "").split()),
-        "mistakes": [m for m in mistakes if m["why"]],
-        "tip": " ".join(str(data.get("tip") or "").split()),
-    }
+def parse_check_line(line: str) -> dict[str, Any]:
+    """Строка разбора после вердикта: ошибка «было | надо | почему» или совет."""
+    line = " ".join(line.split())
+    if line.lower().startswith("совет:"):
+        return {"tip": line[6:].strip()}
+    parts = [p.strip() for p in line.split("|")]
+    if len(parts) != 3 or not parts[2]:
+        raise ValueError(f"не разобрать строку модели {line!r}")
+    return {"mistake": {"wrong": parts[0], "right": parts[1], "why": parts[2]}}
 
 
-async def check_translation(cfg: Settings, ru: str, topic: str, en: str, answer: str) -> dict[str, Any]:
-    """Разбор перевода ученика, как у учителя: что не так и почему."""
+async def check_translation(cfg: Settings, ru: str, topic: str, en: str, answer: str) -> AsyncIterator[dict[str, Any]]:
+    """Разбор перевода, как у учителя, по мере того как модель его пишет:
+    сначала {"ok": ...}, потом ошибки и совет по одному."""
+    if not cfg.deepseek_api_key:
+        raise EnrichError("DEEPSEEK_API_KEY пуст")
     text = f"По-русски: {ru}\nТема: {topic}\nОбразец: {en}\nУченик: {answer}"
-    return await _once(cfg, CHECK_PROMPT, text, parse_check, "перевод не проверен", 50.0)
+    lines = _lines(cfg, CHECK_PROMPT, text, httpx.Timeout(50.0))
+    try:
+        verdict = (await anext(lines)).strip(" .!").upper()
+        if verdict not in ("ВЕРНО", "ОШИБКИ"):
+            raise ValueError(f"вместо вердикта {verdict!r}")
+        yield {"ok": verdict == "ВЕРНО"}
+        async for line in lines:
+            try:
+                yield parse_check_line(line)
+            except ValueError as exc:
+                log.warning("ИИ: проверка перевода %r: %s", answer, exc)
+    except Exception as exc:  # noqa: BLE001 — причина уходит в лог, итог — в EnrichError
+        log.warning("ИИ: перевод %r не проверен: %s", answer, exc)
+        raise EnrichError("перевод не проверен") from exc

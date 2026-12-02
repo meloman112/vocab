@@ -422,7 +422,6 @@ export interface StorySentence {
 
 export interface TranslationVerdict {
   ok: boolean;
-  fixed: string;
   mistakes: { wrong: string; right: string; why: string }[];
   tip: string;
 }

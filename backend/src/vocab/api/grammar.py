@@ -2,6 +2,7 @@
 ключами живёт там, сюда приходит уже итог задания и его ошибки."""
 
 import asyncio
+import json
 import logging
 import secrets
 import time
@@ -10,6 +11,7 @@ from collections import defaultdict
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import StreamingResponse
 
 from .. import enrich, grammar, repo
 from ..config import settings
@@ -151,15 +153,25 @@ async def story_result(job: str, _: int = Depends(current_user)) -> list[schemas
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ИИ не составил рассказ, попробуй ещё раз") from exc
 
 
-@router.post("/grammar/story/check", response_model=schemas.TranslationVerdict)
-async def check_translation(
-    body: schemas.TranslationCheck, _: int = Depends(current_user)
-) -> schemas.TranslationVerdict:
+@router.post("/grammar/story/check")
+async def check_translation(body: schemas.TranslationCheck, _: int = Depends(current_user)) -> StreamingResponse:
+    """Разбор идёт строками NDJSON по мере ответа модели: вердикт виден
+    через секунду, объяснения дописываются на глазах."""
+    events = enrich.check_translation(settings(), body.ru, body.topic, body.en, " ".join(body.answer.split()))
     try:
-        verdict = await enrich.check_translation(settings(), body.ru, body.topic, body.en, " ".join(body.answer.split()))
+        verdict = await anext(events)
     except enrich.EnrichError as exc:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ИИ не ответил, попробуй ещё раз") from exc
-    return schemas.TranslationVerdict(**verdict)
+
+    async def ndjson():
+        yield json.dumps(verdict) + "\n"
+        try:
+            async for event in events:
+                yield json.dumps(event, ensure_ascii=False) + "\n"
+        except enrich.EnrichError:
+            yield json.dumps({"error": "ИИ не договорил, попробуй ещё раз"}, ensure_ascii=False) + "\n"
+
+    return StreamingResponse(ndjson(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
 
 
 @router.post("/grammar/import", response_model=schemas.ImportOut)

@@ -137,7 +137,9 @@ function Run({ story, toast, onAgain, onSetup, onHome }: {
   const [n, setN] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [text, setText] = useState('');
+  // Разбор, пока ИИ его ещё пишет.
   const [checking, setChecking] = useState(false);
+  const [live, setLive] = useState<TranslationVerdict | null>(null);
   const [error, setError] = useState('');
   const done = n === story.length;
 
@@ -149,6 +151,7 @@ function Run({ story, toast, onAgain, onSetup, onHome }: {
 
   const s = story[n]!;
   const answer = answers[n];
+  const verdict = answer?.verdict ?? live;
 
   async function check() {
     const typed = text.trim();
@@ -156,18 +159,23 @@ function Run({ story, toast, onAgain, onSetup, onHome }: {
     // Совпало с образцом — ИИ не нужен.
     if (norm(typed, false) === norm(s.en, false)) {
       notify('success');
-      setAnswers([...answers, { text: typed, verdict: { ok: true, fixed: typed, mistakes: [], tip: '' } }]);
+      setAnswers([...answers, { text: typed, verdict: { ok: true, mistakes: [], tip: '' } }]);
       return;
     }
+    let first = true;
     setChecking(true);
     try {
-      const verdict = await api.grammar.checkTranslation({ ru: s.ru, topic: s.topic, en: s.en, answer: typed });
-      notify(verdict.ok ? 'success' : 'error');
+      const verdict = await api.grammar.checkTranslation({ ru: s.ru, topic: s.topic, en: s.en, answer: typed }, (part) => {
+        if (first) notify(part.ok ? 'success' : 'error');
+        first = false;
+        setLive(part);
+      });
       setAnswers([...answers, { text: typed, verdict }]);
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setChecking(false);
+      setLive(null);
     }
   }
 
@@ -195,7 +203,7 @@ function Run({ story, toast, onAgain, onSetup, onHome }: {
           placeholder="Перевод на английский" rows={3} autoFocus
           autoCapitalize="sentences" autoCorrect="off" autoComplete="off" spellCheck={false}
           onChange={(e) => setText(e.target.value)} />
-        {answer && <VerdictView verdict={answer.verdict} en={s.en} topic={s.topic} />}
+        {verdict && <VerdictView verdict={verdict} text={answer?.text ?? text} en={s.en} topic={s.topic} writing={!answer} />}
         {error && <p className="st-note bad">{error}</p>}
       </section>
 
@@ -238,7 +246,13 @@ function GlossItem({ gloss, toast }: { gloss: Gloss; toast: (text: string) => vo
   );
 }
 
-function VerdictView({ verdict, en, topic }: { verdict: TranslationVerdict; en: string; topic: string }) {
+function VerdictView({ verdict, text, en, topic, writing }: {
+  verdict: TranslationVerdict;
+  text: string;
+  en: string;
+  topic: string;
+  writing: boolean;
+}) {
   return (
     <div className={`st-verdict ${verdict.ok ? 'ok' : 'bad'}`}>
       <p className="st-head">{verdict.ok ? '✓ Верно' : '✗ Есть ошибки'}<small>{topic}</small></p>
@@ -248,9 +262,10 @@ function VerdictView({ verdict, en, topic }: { verdict: TranslationVerdict; en: 
           <span>{m.why}</span>
         </p>
       ))}
-      {!verdict.ok && verdict.fixed && <p className="st-line tr-tap"><small>Исправлено</small>{verdict.fixed}</p>}
       {verdict.tip && <p className="st-tip">{verdict.tip}</p>}
-      {norm(verdict.fixed, false) !== norm(en, false) && <p className="st-line tr-tap"><small>Можно и так</small>{en}</p>}
+      {writing ? <Spinner size="s" /> : norm(text, false) !== norm(en, false) && (
+        <p className="st-line tr-tap"><small>{verdict.ok ? 'Можно и так' : 'Как надо'}</small>{en}</p>
+      )}
     </div>
   );
 }
@@ -284,7 +299,7 @@ function Results({ story, answers, onAgain, onSetup, onHome }: {
         {story.map((s, i) => (
           <p key={i} className={answers[i]!.verdict.ok ? '' : 'bad'}>
             {s.ru}
-            <span className="tr-tap">{answers[i]!.verdict.fixed || answers[i]!.text}</span>
+            <span className="tr-tap">{answers[i]!.verdict.ok ? answers[i]!.text : s.en}</span>
           </p>
         ))}
       </div>

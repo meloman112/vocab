@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from vocab.enrich import _parse_as, parse_check, parse_phrases, parse_recheck, parse_story, parse_translation, parse_word
+from vocab.enrich import _parse_as, parse_check_line, parse_phrases, parse_recheck, parse_story, parse_translation, parse_word
 
 
 def test_translation_is_trimmed():
@@ -150,16 +150,12 @@ def test_too_short_story_raises():
         parse_story('{"sentences": [{"ru": "Привет.", "en": "Hi."}]}')
 
 
-def test_check_keeps_only_explained_mistakes():
-    verdict = parse_check(json.dumps({
-        "ok": False, "fixed": "When they  arrive, we will wait.",
-        "mistakes": [{"wrong": "will arrive", "right": "arrive", "why": "После when — Present Simple."},
-                     {"wrong": "a", "right": "the", "why": ""}],
-    }))
-    assert verdict == {"ok": False, "fixed": "When they arrive, we will wait.", "tip": "",
-                       "mistakes": [{"wrong": "will arrive", "right": "arrive", "why": "После when — Present Simple."}]}
+def test_check_line_mistake_and_tip():
+    assert parse_check_line("will  arrive | arrive | После when — Present Simple.") == {
+        "mistake": {"wrong": "will arrive", "right": "arrive", "why": "После when — Present Simple."}}
+    assert parse_check_line("Совет: лучше get there.") == {"tip": "лучше get there."}
 
 
-def test_check_without_verdict_raises():
+def test_check_line_without_reason_raises():
     with pytest.raises(ValueError):
-        parse_check('{"fixed": "x"}')
+        parse_check_line("a | the |")

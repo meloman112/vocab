@@ -36,7 +36,7 @@ import type {
 } from './types';
 import type { ModeId } from '../features/quiz/modes';
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function call(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(apiUrl(path), {
     ...init,
     headers: {
@@ -58,6 +58,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const detail = [404, 409, 410, 422, 502].includes(response.status) ?((await response.json().catch(() => null)) as { detail?: unknown } | null)?.detail : null;
     throw new Error(typeof detail === 'string' ? detail : `Запрос ${path} вернул ${response.status}`);
   }
+  return response;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await call(path, init);
   // 204 — тела нет, и json() упал бы на пустой строке.
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
@@ -123,8 +128,30 @@ export const api = {
         if (story) return story;
       }
     },
-    checkTranslation: (body: { ru: string; topic: string; en: string; answer: string }) =>
-      send<TranslationVerdict>('POST', '/grammar/story/check', body),
+    /** Разбор приходит строками по мере ответа ИИ: onPart получает его всё полнее. */
+    checkTranslation: async (
+      body: { ru: string; topic: string; en: string; answer: string },
+      onPart: (verdict: TranslationVerdict) => void,
+    ) => {
+      const response = await call('/grammar/story/check', { method: 'POST', body: JSON.stringify(body) });
+      const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+      let verdict: TranslationVerdict = { ok: false, mistakes: [], tip: '' };
+      let text = '';
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) return verdict;
+        const lines = (text + value).split('\n');
+        text = lines.pop()!;
+        for (const line of lines) {
+          const part = JSON.parse(line) as { ok?: boolean; mistake?: TranslationVerdict['mistakes'][number]; tip?: string; error?: string };
+          if (part.error) throw new Error(part.error);
+          if (part.ok !== undefined) verdict = { ...verdict, ok: part.ok };
+          if (part.mistake) verdict = { ...verdict, mistakes: [...verdict.mistakes, part.mistake] };
+          if (part.tip) verdict = { ...verdict, tip: part.tip };
+          onPart(verdict);
+        }
+      }
+    },
   },
 
   teacher: {
