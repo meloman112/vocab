@@ -159,3 +159,8 @@ def test_check_line_mistake_and_tip():
 def test_check_line_without_reason_raises():
     with pytest.raises(ValueError):
         parse_check_line("a | the |")
+
+
+def test_story_and_recheck_prompts_exist():
+    from vocab import enrich
+    assert "JSON" in enrich.RECHECK_PROMPT and "sentences" in enrich.STORY_PROMPT and "ВЕРНО" in enrich.CHECK_PROMPT
