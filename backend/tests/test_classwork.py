@@ -7,29 +7,55 @@ from vocab import classwork
 from vocab.enrich import parse_test
 
 
-def test_line_with_gap_and_hint():
-    assert classwork.parse_line("She [doesn't like] (not like) coffee.") == [
-        "She ", {"answers": ["doesn't like"], "hint": "not like"}, " coffee.",
-    ]
+def test_ai_gap_with_hint_and_several_answers():
+    q = classwork.from_ai({"task": "Раскройте скобки", "text": "I ___ (live) here. She ____ coffee.",
+                           "answers": [["have lived", "have been living"], ["likes"]]})
+    assert q == {"task": "Раскройте скобки", "parts": [
+        "I ", {"answers": ["have lived", "have been living"], "hint": "live"}, " here. She ",
+        {"answers": ["likes"], "hint": ""}, " coffee.",
+    ]}
 
 
-def test_several_answers_and_gaps():
-    parts = classwork.parse_line("[Did you see|Have you seen] it? I [saw] it.")
-    assert parts[0] == {"answers": ["Did you see", "Have you seen"], "hint": ""}
-    assert len(classwork.gaps([{"parts": parts}])) == 2
+def test_ai_choice_and_write():
+    choice = classwork.from_ai({"text": "I ___ there.", "options": ["am", "was"], "answers": [["was"]]})
+    assert choice["parts"][1] == {"answers": ["was"], "hint": "", "options": ["am", "was"]}
+    write = classwork.from_ai({"text": "Я там ___ был.", "answers": [["I was there."]], "write": True})
+    assert write["parts"] == ["Я там ___ был.", {"answers": ["I was there."], "hint": "", "long": True}]
 
 
-@pytest.mark.parametrize("line", ["No gap here.", "Empty [] gap.", "Broken [gap.", "Stray ] [ok]"])
-def test_bad_lines(line):
+def test_ai_answers_of_two_gaps_in_one_list_and_choice_without_gap():
+    two = classwork.from_ai({"text": "I ___ (go), he ___ (stay).", "answers": [["went", "stayed"]]})
+    assert [g["answers"] for g in classwork.gaps([two])] == [["went"], ["stayed"]]
+    tf = classwork.from_ai({"text": "Ago goes with Past Simple.", "options": ["True", "False"], "answers": [["True"]]})
+    assert tf["parts"] == ["Ago goes with Past Simple.", {"answers": ["True"], "hint": "", "long": True, "options": ["True", "False"]}]
+    assert classwork.from_ai(classwork.to_ai(tf)) == tf
+
+
+@pytest.mark.parametrize("item", [
+    {"text": "No gap.", "answers": [["x"]]},
+    {"text": "I ___ here.", "answers": [[""]]},
+    {"text": "I ___ there.", "options": ["am", "is"], "answers": [["was"]]},
+    {"text": "Ago?", "options": ["True", "False"], "answers": [["True"], ["False"]]},
+])
+def test_bad_ai_questions(item):
     with pytest.raises(classwork.QuestionError):
-        classwork.parse_line(line)
+        classwork.from_ai(item)
 
 
-def test_text_skips_numbers_and_blank_lines_and_reports_line():
-    questions, errors = classwork.parse_text("1. I [am] here.\n\n2) No gap\n3. We [are].")
-    assert len(questions) == 2
-    assert questions[0]["parts"][0] == "I "
-    assert errors == [{"line": 3, "error": errors[0]["error"]}]
+def test_to_ai_round_trip():
+    item = {"task": "T", "text": "I ___ (be) here, ___ you?", "answers": [["am"], ["are"]]}
+    assert classwork.to_ai(classwork.from_ai(item)) == item
+
+
+def test_ai_check_skips_right_empty_and_choice_and_shows_one_blank():
+    q = [{"task": "", "parts": [{"answers": ["am"], "hint": "be"}, " and ", {"answers": ["was"], "hint": "be"}]},
+         {"task": "", "parts": [{"answers": ["a"], "hint": "", "options": ["a", "b"]}]},
+         {"task": "Переведи", "parts": ["Я тут.", {"answers": ["I am here."], "hint": "", "long": True}]}]
+    assert classwork.for_ai_check(q, ["am", "were", "b", "Here I am"], {}) == [
+        (1, "тест учителя", "am and ___ (be)", ["was"], "were"),
+        (3, "Переведи", "Я тут.", ["I am here."], "Here I am"),
+    ]
+    assert classwork.for_ai_check(q, ["", "", "", ""], {}) == []
 
 
 @pytest.mark.parametrize("given", ["does not like", "DOESN'T LIKE", "doesn’t  like.", "doesn't like"])
@@ -55,8 +81,8 @@ def test_empty_and_accepted():
 
 
 def test_hide_answers():
-    q = [{"parts": ["I ", {"answers": ["am"], "hint": "be"}]}]
-    assert classwork.hide_answers(q) == [{"parts": ["I ", {"hint": "be"}]}]
+    q = [{"task": "T", "parts": ["I ", {"answers": ["am"], "hint": "", "options": ["am", "is"]}]}]
+    assert classwork.hide_answers(q) == [{"task": "T", "parts": ["I ", {"hint": "", "options": ["am", "is"]}]}]
 
 
 def test_docx_text():
@@ -74,5 +100,6 @@ def test_docx_text():
 
 
 def test_parse_ai_answer():
-    rows = parse_test('{"questions": [{"line": "I [am]  here.", "guessed": true, "note": "проверь"}, {"line": ""}]}')
-    assert rows == [{"line": "I [am] here.", "guessed": True, "note": "проверь"}]
+    assert parse_test('{"questions": [{"text": "I ___ here."}]}') == [{"text": "I ___ here."}]
+    with pytest.raises(ValueError):
+        parse_test('{"questions": ["I am"]}')

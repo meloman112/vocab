@@ -6,8 +6,8 @@ from vocab.api.classwork import SUBMIT_GRACE, _can_submit, _summary
 from vocab.bot.exams import exam_keyboard, render_test, split_message, summary_text
 
 QUESTIONS = [
-    {"parts": ["She ", {"answers": ["likes"], "hint": ""}, " tea."]},
-    {"parts": [{"answers": ["I"], "hint": ""}, " ", {"answers": ["am"], "hint": ""}, " here."]},
+    {"task": "", "parts": ["She ", {"answers": ["likes"], "hint": ""}, " tea."]},
+    {"task": "", "parts": [{"answers": ["I"], "hint": ""}, " ", {"answers": ["am"], "hint": ""}, " here."]},
 ]
 
 
@@ -58,11 +58,16 @@ def test_submit_allowed_for_twenty_seconds_after_the_end_of_a_live_test():
     assert _can_submit({"closed": False, "ends_at": None}, ends)
 
 
-def test_render_skips_bad_lines_and_keeps_original_numbers():
-    text, shown, skipped = render_test([("a [b]", ""), ("плохая", "нет пропуска"), ("c [d]", "")])
-    assert text == "a [b]\nc [d]"
-    assert shown == ["1. a [b]\n3. c [d]"]
-    assert skipped == [2]
+def test_render_shows_key_task_once_and_notes():
+    questions = [
+        {"task": "Раскройте скобки", "parts": ["I ", {"answers": ["am", "'m"], "hint": "be"}, "."]},
+        {"task": "Раскройте скобки", "parts": [{"answers": ["was"], "hint": "", "options": ["is", "was"]}], "note": "проверь"},
+        {"task": "Переведи", "parts": ["Я тут.", {"answers": ["I am here."], "hint": "", "long": True}]},
+    ]
+    assert render_test(questions) == ["\n".join([
+        "📌 Раскройте скобки", "1. I [am | 'm] (be).", "2. [was] {is / was}", "⚠️ проверь",
+        "", "📌 Переведи", "3. Я тут. → I am here.",
+    ])]
 
 
 def test_long_test_is_split_into_messages_under_the_limit():

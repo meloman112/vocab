@@ -320,10 +320,18 @@ export interface AdminSummary {
 export interface Gap {
   answers?: string[] | null;
   hint: string;
+  /** Выбор из вариантов вместо поля ввода. */
+  options?: string[] | null;
+  /** Предложение целиком: перевод, исправленная ошибка. */
+  long?: boolean;
 }
 
 export interface Question {
+  /** Инструкция задания, общая для вопросов подряд. */
+  task: string;
   parts: (string | Gap)[];
+  /** Только из ИИ в редакторе: что учителю проверить. */
+  note?: string;
 }
 
 export interface SchoolClass {
@@ -334,18 +342,10 @@ export interface SchoolClass {
   link: string;
 }
 
-export interface TestPreview {
+export interface Converted {
   questions: Question[];
-  errors: { line: number; error: string }[];
-}
-
-export interface ConvertedLine {
-  line: string;
-  /** Ответа не было в файле или ИИ с ним не согласен — note объясняет. */
-  guessed: boolean;
-  note: string;
-  /** Строка не разобралась как вопрос. */
-  error: string;
+  /** Вопросы ИИ, которые не удалось показать ученику: текст и причина. */
+  skipped: string[];
 }
 
 export interface TestRow {

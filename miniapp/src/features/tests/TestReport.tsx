@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { api } from '../../api/client';
 import type { StudentScore, TestReport as Report } from '../../api/types';
 import { notify } from '../../lib/telegram';
-import { firstGaps, isGap, QuestionText } from './QuestionText';
+import { firstGaps, isGap, QuestionText, taskStarts } from './QuestionText';
 import { deadline } from './TestsScreen';
 
 type Tab = 'questions' | 'students';
@@ -68,6 +68,7 @@ export function TestReport({ id, onDeleted }: { id: number; onDeleted: () => voi
               const showSentence = g.gap === firsts[g.question];
               return (
                 <div key={g.gap} className="g-common">
+                  {showSentence && taskStarts(report.questions, g.question) && <div className="t-task">{report.questions[g.question]!.task}</div>}
                   {showSentence && (
                     <div className="g-mistake"><span className="g-num">{g.question + 1}.</span><QuestionText question={report.questions[g.question]!} first={firsts[g.question]!} /></div>
                   )}
@@ -98,8 +99,11 @@ export function TestReport({ id, onDeleted }: { id: number; onDeleted: () => voi
                 onToggle={() => setOpen(open === s.user_id ? null : s.user_id)}>
                 <div className="g-sheet t-preview">
                   {report.questions.map((q, i) => (
-                    <div key={i} className="g-sent"><span className="g-num">{i + 1}.</span>
-                      <QuestionText question={q} first={firsts[i]!} values={s.answers ?? []} marks={s.marks} /></div>
+                    <div key={i}>
+                      {taskStarts(report.questions, i) && <div className="t-task">{q.task}</div>}
+                      <div className="g-sent"><span className="g-num">{i + 1}.</span>
+                        <QuestionText question={q} first={firsts[i]!} values={s.answers ?? []} marks={s.marks} /></div>
+                    </div>
                   ))}
                 </div>
               </StudentRow>

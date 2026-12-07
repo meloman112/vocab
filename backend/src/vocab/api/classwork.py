@@ -4,6 +4,7 @@
 import asyncio
 import base64
 import binascii
+import json
 import logging
 import secrets
 from collections import Counter
@@ -89,40 +90,38 @@ async def join_class(code: str, request: Request, user_id: int = Depends(current
 # --- учитель: тесты --------------------------------------------------------------
 
 
-@router.post("/teacher/tests/preview", response_model=schemas.TestPreview,
-             dependencies=[Depends(teacher_user)])
-async def preview_test(body: schemas.TestText) -> schemas.TestPreview:
-    """Как сервер поймёт текст учителя: мини-апп показывает это под полем ввода."""
-    questions, errors = classwork.parse_text(body.text)
-    return schemas.TestPreview(questions=questions, errors=errors)
-
-
 # ИИ разбирает контрольную дольше минуты, а прокси перед сервером рвёт запрос
 # на 60 с, поэтому разбор идёт в фоне, а мини-апп опрашивает результат.
 # Процесс API один, так что словаря в памяти хватает.
-_jobs: dict[str, asyncio.Task[list[schemas.ConvertedLine]]] = {}
+_jobs: dict[str, asyncio.Task[schemas.ConvertOut]] = {}
 
 
 @router.post("/teacher/tests/convert", response_model=schemas.ConvertJob,
              dependencies=[Depends(teacher_user)])
 async def convert_test(body: schemas.ConvertIn) -> schemas.ConvertJob:
-    """Готовая контрольная учителя (текст или .docx) → строки теста через ИИ."""
-    text = body.text.strip()
+    """Контрольная (текст или .docx), просьба учителя или правка текущего
+    теста → вопросы через ИИ."""
+    blocks = []
     if body.docx:
         try:
-            text = classwork.docx_text(base64.b64decode(body.docx, validate=True))
+            blocks.append("Файл контрольной:\n" + classwork.docx_text(base64.b64decode(body.docx, validate=True))[:20000])
         except (binascii.Error, classwork.QuestionError) as exc:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Это не файл Word (.docx)") from exc
-    if not text:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Пустой текст: вставь контрольную или выбери файл")
+    if body.questions:
+        current = [classwork.to_ai(q.model_dump()) for q in body.questions]
+        blocks.append("Текущий тест:\n" + json.dumps({"questions": current}, ensure_ascii=False))
+    if body.text.strip():
+        blocks.append("Сообщение учителя:\n" + body.text.strip())
+    if not body.text.strip() and not body.docx:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Пусто: вставь контрольную, выбери файл или напиши, что сделать")
     job = secrets.token_urlsafe(16)
-    _jobs[job] = asyncio.create_task(_convert(text[:20000]))
+    _jobs[job] = asyncio.create_task(_convert("\n\n".join(blocks)))
     return schemas.ConvertJob(job=job)
 
 
-@router.get("/teacher/tests/convert/{job}", response_model=list[schemas.ConvertedLine] | None,
+@router.get("/teacher/tests/convert/{job}", response_model=schemas.ConvertOut | None,
             dependencies=[Depends(teacher_user)])
-async def convert_result(job: str) -> list[schemas.ConvertedLine] | None:
+async def convert_result(job: str) -> schemas.ConvertOut | None:
     """null — ИИ ещё думает."""
     task = _jobs.get(job)
     if task is None:
@@ -136,27 +135,23 @@ async def convert_result(job: str) -> list[schemas.ConvertedLine] | None:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ИИ сейчас не отвечает, попробуй чуть позже.") from exc
 
 
-async def _convert(text: str) -> list[schemas.ConvertedLine]:
-    out = []
-    for r in await enrich.convert_test(settings(), text):
+async def _convert(text: str) -> schemas.ConvertOut:
+    questions, skipped = [], []
+    for item in await enrich.convert_test(settings(), text):
         try:
-            classwork.parse_line(r["line"])
-            error = ""
+            questions.append(schemas.ConvertedQuestion(**classwork.from_ai(item), note=str(item.get("note") or "").strip()))
         except classwork.QuestionError as exc:
-            error = str(exc)
-        out.append(schemas.ConvertedLine(**r, error=error))
-    return out
+            skipped.append(f"{str(item.get('text') or '')[:200]} — {exc}")
+    return schemas.ConvertOut(questions=questions, skipped=skipped)
 
 
-def _questions(text: str) -> list[dict[str, Any]]:
-    questions, errors = classwork.parse_text(text)
-    if errors:
-        e = errors[0]
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
-                            f"Строка {e['line']}: {e['error']}" if e["line"] else e["error"])
-    if not questions:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "В тесте нет ни одного вопроса")
-    return questions
+def _questions(questions: list[schemas.Question]) -> list[dict[str, Any]]:
+    plain = [q.model_dump(exclude_none=True) for q in questions]
+    try:
+        classwork.check(plain)
+    except classwork.QuestionError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    return plain
 
 
 @router.post("/teacher/tests", response_model=schemas.TestCreated)
@@ -164,7 +159,7 @@ async def post_test(
     body: schemas.TestIn, request: Request, background: BackgroundTasks,
     teacher_id: int = Depends(teacher_user),
 ) -> schemas.TestCreated:
-    questions = _questions(body.text)
+    questions = _questions(body.questions)
     if body.due < _today():
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Срок уже прошёл")
     async with request.app.state.pool.acquire() as conn:
@@ -201,7 +196,7 @@ async def post_live_test(
 ) -> schemas.TestCreated:
     """Контрольная на уроке: время идёт с этой секунды. Есть группа класса —
     объявление там с кнопкой «Закончить», нет — каждому ученику в личку."""
-    questions = _questions(body.text)
+    questions = _questions(body.questions)
     title = body.title.strip()
     ends_at = datetime.now(UTC) + timedelta(minutes=body.minutes)
     async with request.app.state.pool.acquire() as conn:
@@ -359,7 +354,8 @@ def _can_submit(row, now: datetime) -> bool:
 
 @router.post("/tests/{test_id}/submit", status_code=status.HTTP_204_NO_CONTENT)
 async def submit_test(
-    test_id: int, body: schemas.SubmitIn, request: Request, user_id: int = Depends(current_user)
+    test_id: int, body: schemas.SubmitIn, request: Request, background: BackgroundTasks,
+    user_id: int = Depends(current_user),
 ) -> None:
     async with request.app.state.pool.acquire() as conn:
         row = await repo.student_test(conn, test_id, user_id, settings().tz)
@@ -369,8 +365,26 @@ async def submit_test(
             raise HTTPException(status.HTTP_410_GONE, "Срок сдачи прошёл")
         if len(body.answers) != len(classwork.gaps(row["questions"])):
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Ответы не совпадают с вопросами")
-        if not await repo.submit_test(conn, test_id, user_id, [a.strip() for a in body.answers]):
+        answers = [a.strip() for a in body.answers]
+        if not await repo.submit_test(conn, test_id, user_id, answers):
             raise HTTPException(status.HTTP_409_CONFLICT, "Тест уже сдан")
+    background.add_task(_ai_check, request.app.state.pool, test_id, row["questions"], answers)
+
+
+async def _ai_check(pool, test_id: int, questions: list[dict[str, Any]], answers: list[str]) -> None:
+    """Ответ не совпал с ключом — судит ИИ. Верный засчитывается, как
+    «Засчитать» учителя: у всех, кто ответил так же."""
+    async with pool.acquire() as conn:
+        accepted = await repo.test_accepted(conn, test_id)
+    for gap, task, question, key, answer in classwork.for_ai_check(questions, answers, accepted):
+        try:
+            verdict = await enrich.recheck(settings(), task, question, key, answer)
+        except enrich.EnrichError:
+            # Причина уже в логе; ответ остаётся неверным, пока не засчитает учитель.
+            return
+        if verdict["ok"]:
+            async with pool.acquire() as conn:
+                await repo.accept_test_answer(conn, test_id, gap, classwork.norm(answer))
 
 
 @router.get("/internal/test-reminders", response_model=list[schemas.TestReminder],

@@ -4,7 +4,7 @@ import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 're
 import { api } from '../../api/client';
 import type { StudentTest } from '../../api/types';
 import { notify, useBackButton } from '../../lib/telegram';
-import { firstGaps, isGap, QuestionText } from './QuestionText';
+import { firstGaps, isGap, QuestionText, taskStarts } from './QuestionText';
 import '../grammar/grammar.css';
 import './tests.css';
 
@@ -188,9 +188,12 @@ function Results({ test, values }: { test: StudentTest; values: string[] }) {
       {!test.submitted_at && test.closed && <div className="g-fb bad">Срок прошёл, тест не сдан.</div>}
       <section className="g-sheet">
         {test.questions.map((q, i) => (
-          <div key={i} className="g-sent">
-            <span className="g-num">{i + 1}.</span>
-            <QuestionText question={q} first={firsts[i]!} values={values} marks={test.marks ?? undefined} />
+          <div key={i}>
+            {taskStarts(test.questions, i) && <div className="t-task">{q.task}</div>}
+            <div className="g-sent">
+              <span className="g-num">{i + 1}.</span>
+              <QuestionText question={q} first={firsts[i]!} values={values} marks={test.marks ?? undefined} />
+            </div>
           </div>
         ))}
       </section>
@@ -219,14 +222,17 @@ function Stepper({ test, values, onChange, busy, onSend }: StepperProps) {
 
   // Новый вопрос — курсор сразу в первый пропуск, клавиатура уже открыта.
   useEffect(() => {
-    sheet.current?.querySelector('input')?.focus();
+    sheet.current?.querySelector<HTMLElement>('input, textarea')?.focus();
   }, [at]);
 
   function nextOnEnter(e: KeyboardEvent) {
     if (e.key !== 'Enter') return;
-    const inputs = Array.from(sheet.current?.querySelectorAll('input') ?? []);
-    const i = inputs.indexOf(e.target as HTMLInputElement);
-    if (i >= 0 && i < inputs.length - 1) return inputs[i + 1]!.focus();
+    const inputs = Array.from(sheet.current?.querySelectorAll<HTMLElement>('input, textarea') ?? []);
+    const i = inputs.indexOf(e.target as HTMLElement);
+    // Кнопки вариантов Enter нажимает сам браузер; поле ответа — одна строка, перенос не нужен.
+    if (i < 0) return;
+    e.preventDefault();
+    if (i < inputs.length - 1) return inputs[i + 1]!.focus();
     setAt(at + 1);
   }
 
@@ -250,6 +256,7 @@ function Stepper({ test, values, onChange, busy, onSend }: StepperProps) {
       ) : (
         <section className="g-sheet t-one" ref={sheet} onKeyDown={nextOnEnter}>
           <Caption className="hint">Вопрос {at + 1} из {count}</Caption>
+          {test.questions[at]!.task && <div className="t-task">{test.questions[at]!.task}</div>}
           <div className="g-sent">
             <QuestionText question={test.questions[at]!} first={firsts[at]!} values={values} onChange={onChange} />
           </div>

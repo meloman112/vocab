@@ -1,8 +1,9 @@
-"""Тесты учителя без базы: разбор вопросов, проверка ответов, текст из .docx.
+"""Тесты учителя без базы: вопросы от ИИ, проверка ответов, текст из .docx.
 
-Вопрос учитель пишет одной строкой: She [doesn't like] coffee. (not like) —
-в квадратных скобках ответ, другие верные ответы через «|», в круглых
-сразу после пропуска — подсказка ученику.
+Вопрос — task (инструкция задания, общая для вопросов подряд) и parts: текст
+и пропуски {answers, hint}. Пропуск с options ученик выбирает из вариантов,
+остальные вписывает. long — ответ под текстом вопроса, а не в строке:
+предложение целиком (перевод, исправленная ошибка) или выбор к утверждению.
 """
 
 import io
@@ -11,58 +12,101 @@ import zipfile
 from typing import Any
 from xml.etree import ElementTree
 
-GAP = re.compile(r"\[([^\[\]]*)\](?:\s*\(([^()]*)\))?")
-# «1. », «2) » в начале строки: учителя вставляют нумерованные списки.
-NUMBER = re.compile(r"^\s*\d{1,3}\s*[.)]\s+")
+BLANK = "___"
+HINT = re.compile(r"^\s*\(([^()]*)\)")
 
 MAX_QUESTIONS = 100
-MAX_LINE = 500
 
 Part = str | dict[str, Any]
 
 
 class QuestionError(ValueError):
-    """Строку нельзя превратить в вопрос. Текст — для учителя."""
+    """Вопрос ИИ нельзя показать ученику. Текст — для учителя."""
 
 
-def parse_line(line: str) -> list[Part]:
-    """Строка учителя → части: текст и пропуски {answers, hint}."""
-    if len(line) > MAX_LINE:
-        raise QuestionError(f"длиннее {MAX_LINE} знаков")
-    parts: list[Part] = []
-    pos = 0
-    for m in GAP.finditer(line):
-        answers = [a.strip() for a in m[1].split("|") if a.strip()]
-        if not answers:
-            raise QuestionError("пустые квадратные скобки: впиши в них ответ")
-        parts.append(line[pos:m.start()])
-        parts.append({"answers": answers, "hint": (m[2] or "").strip()})
-        pos = m.end()
-    parts.append(line[pos:])
-    rest = "".join(p for p in parts if isinstance(p, str))
-    if "[" in rest or "]" in rest:
-        raise QuestionError("скобка [ или ] без пары")
-    if len(parts) == 1:
-        raise QuestionError("нет пропуска: ответ пишется в квадратных скобках, [doesn't like]")
-    return [p for p in parts if p != ""]
+def _clean(s: Any) -> str:
+    return " ".join(str(s or "").split())
 
 
-def parse_text(text: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Весь текст учителя: вопрос на строку. Возвращает вопросы и ошибки
-    с номерами строк — учитель правит их, а не угадывает."""
-    questions: list[dict[str, Any]] = []
-    errors: list[dict[str, Any]] = []
-    for n, raw in enumerate(text.splitlines(), start=1):
-        line = NUMBER.sub("", raw).strip()
-        if not line:
+def from_ai(item: dict[str, Any]) -> dict[str, Any]:
+    """Вопрос от ИИ {task, text, answers, options, write} → task и parts."""
+    task = _clean(item.get("task"))
+    text = re.sub(r"_{3,}", BLANK, _clean(item.get("text")))
+    answers = [[a for a in map(_clean, alts) if a] for alts in item.get("answers") or []]
+    options = [o for o in map(_clean, item.get("options") or []) if o]
+    if not text:
+        raise QuestionError("пустой вопрос")
+    if not answers or not all(answers):
+        raise QuestionError("нет ответа")
+    pieces = text.split(BLANK)
+    # Модель часто пишет ответы двух пропусков одним списком: [["took", "had failed"]].
+    if not options and len(answers) == 1 and len(pieces) > 2 and len(answers[0]) == len(pieces) - 1:
+        answers = [[a] for a in answers[0]]
+    if item.get("write") or (options and len(pieces) != 2):
+        return {"task": task, "parts": [text, _whole(answers, options)]}
+    if len(pieces) - 1 != len(answers):
+        raise QuestionError("пропусков ___ не столько, сколько ответов")
+    parts: list[Part] = [pieces[0]]
+    for alts, piece in zip(answers, pieces[1:], strict=True):
+        hint = HINT.match(piece)
+        gap = {"answers": alts, "hint": hint[1].strip() if hint else ""}
+        parts += [_with_options(gap, options), piece[hint.end():] if hint else piece]
+    return {"task": task, "parts": [p for p in parts if p != ""]}
+
+
+def _with_options(gap: dict[str, Any], options: list[str]) -> dict[str, Any]:
+    if not options:
+        return gap
+    if not {norm(o) for o in options} & {norm(a) for a in gap["answers"]}:
+        raise QuestionError("среди вариантов нет верного")
+    return gap | {"options": options}
+
+
+def _whole(answers: list[list[str]], options: list[str]) -> dict[str, Any]:
+    """Ответ на вопрос целиком, под его текстом: развёрнутый или выбор,
+    когда пропуска нет (True/False к утверждению) или он не один."""
+    if len(answers) != 1:
+        raise QuestionError("у вопроса без пропуска ответ один")
+    return _with_options({"answers": answers[0], "hint": "", "long": True}, options)
+
+
+def sentence(question: dict[str, Any], blank: int | None = None) -> str:
+    """Вопрос текстом с ___ на месте пропусков. С blank пропуском остаётся
+    только он, другие заполнены ключом: ИИ проверяет один ответ в контексте."""
+    out, n = [], 0
+    for p in question["parts"]:
+        if isinstance(p, str):
+            out.append(p)
             continue
-        try:
-            questions.append({"parts": parse_line(line)})
-        except QuestionError as exc:
-            errors.append({"line": n, "error": str(exc)})
+        if blank is not None and n != blank:
+            out.append(p["answers"][0])
+        elif not p.get("long"):
+            out.append(BLANK + (f" ({p['hint']})" if p["hint"] else ""))
+        n += 1
+    return "".join(out)
+
+
+def to_ai(question: dict[str, Any]) -> dict[str, Any]:
+    """Обратно в вид, в котором вопросы пишет ИИ: так он правит готовый тест."""
+    gs = [p for p in question["parts"] if isinstance(p, dict)]
+    item = {"task": question.get("task", ""), "text": sentence(question), "answers": [g["answers"] for g in gs]}
+    if gs[0].get("long"):
+        item["write"] = True
+    if gs[0].get("options"):
+        item["options"] = gs[0]["options"]
+    return item
+
+
+def check(questions: list[dict[str, Any]]) -> None:
+    """Вопросы от мини-аппа: у каждого пропуск, у каждого пропуска ответ."""
+    if not questions:
+        raise QuestionError("В тесте нет ни одного вопроса")
     if len(questions) > MAX_QUESTIONS:
-        errors.append({"line": 0, "error": f"больше {MAX_QUESTIONS} вопросов"})
-    return questions, errors
+        raise QuestionError(f"Больше {MAX_QUESTIONS} вопросов")
+    for n, q in enumerate(questions, 1):
+        gs = [p for p in q["parts"] if isinstance(p, dict)]
+        if not gs or not all(g.get("answers") for g in gs):
+            raise QuestionError(f"Вопрос {n}: нет ответа")
 
 
 def gaps(questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -72,7 +116,7 @@ def gaps(questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def hide_answers(questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [
-        {"parts": [p if isinstance(p, str) else {"hint": p["hint"]} for p in q["parts"]]}
+        q | {"parts": [p if isinstance(p, str) else {k: v for k, v in p.items() if k != "answers"} for p in q["parts"]]}
         for q in questions
     ]
 
@@ -107,6 +151,19 @@ def marks(questions: list[dict[str, Any]], answers: list[str],
         ok = {norm(a) for a in gap["answers"]} | accepted.get(i, set())
         result.append(bool(given) and given in ok)
     return result
+
+
+def for_ai_check(questions: list[dict[str, Any]], answers: list[str],
+                 accepted: dict[int, set[str]]) -> list[tuple[int, str, str, list[str], str]]:
+    """Неверные по ключу ответы, которые стоит показать ИИ: (пропуск, задание,
+    вопрос с этим пропуском, ключ, ответ). Выбор из вариантов ИИ не судит."""
+    owners = [(q, local, g) for q in questions for local, g in enumerate(gaps([q]))]
+    out = []
+    for i, ok in enumerate(marks(questions, answers, accepted)):
+        question, local, gap = owners[i]
+        if not ok and answers[i].strip() and not gap.get("options"):
+            out.append((i, question.get("task") or "тест учителя", sentence(question, local), gap["answers"], answers[i]))
+    return out
 
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"

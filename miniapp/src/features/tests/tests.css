@@ -29,23 +29,6 @@
   line-height: 1.45;
 }
 
-.t-format code {
-  font-size: 13px;
-  padding: 1px 5px;
-  border-radius: 5px;
-  background: var(--g-pen-soft);
-  color: var(--g-pen);
-}
-
-.t-eq {
-  display: grid;
-  grid-template-columns: auto auto;
-  gap: 2px 14px;
-  justify-content: start;
-  font-size: 13px;
-  color: var(--g-muted);
-}
-
 .t-preview {
   display: grid;
   gap: 4px;
@@ -190,4 +173,50 @@
 .t-nav {
   display: flex;
   gap: 8px;
+}
+
+.t-task {
+  margin: 10px 0 2px;
+  font-weight: 600;
+  white-space: pre-line;
+}
+
+.t-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.t-opt {
+  font: inherit;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--g-line);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.t-opt.on {
+  border-color: var(--g-pen);
+  background: var(--g-pen-soft);
+  color: var(--g-pen);
+}
+
+.t-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.t-del {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--g-muted);
+  font-size: 16px;
+  padding: 4px 6px;
+  cursor: pointer;
 }

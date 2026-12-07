@@ -591,39 +591,35 @@ class Joined(BaseModel):
 
 class Gap(BaseModel):
     # Ученику до срока ответы не отдаются: None.
-    answers: list[str] | None = None
-    hint: str
+    answers: list[Annotated[str, Field(max_length=1000)]] | None = Field(default=None, max_length=20)
+    hint: str = Field(default="", max_length=300)
+    # Выбор из вариантов вместо поля ввода.
+    options: list[Annotated[str, Field(max_length=300)]] | None = Field(default=None, max_length=10)
+    # Ответ под текстом вопроса: предложение целиком или выбор к утверждению.
+    long: bool = False
 
 
 class Question(BaseModel):
-    parts: list[str | Gap]
+    task: str = Field(default="", max_length=5000)
+    parts: list[Annotated[str, Field(max_length=2000)] | Gap] = Field(max_length=40)
 
 
-class LineError(BaseModel):
-    line: int
-    error: str
-
-
-class TestText(BaseModel):
-    text: str = Field(max_length=30000)
-
-
-class TestPreview(BaseModel):
-    questions: list[Question]
-    errors: list[LineError]
+class ConvertedQuestion(Question):
+    # ИИ поставил свой ответ или не согласен с ключом: что проверить учителю.
+    note: str = ""
 
 
 class TestIn(BaseModel):
     title: str = Field(min_length=1, max_length=120)
     class_id: int
     due: date
-    text: str = Field(max_length=30000)
+    questions: list[Question] = Field(max_length=100)
 
 
 class LiveTestIn(BaseModel):
     class_id: int
     title: str = Field(min_length=1, max_length=120)
-    text: str = Field(max_length=30000)
+    questions: list[Question] = Field(max_length=100)
     minutes: int = Field(ge=1, le=180)
 
 
@@ -633,20 +629,22 @@ class TestCreated(BaseModel):
 
 
 class ConvertIn(BaseModel):
+    # Готовая контрольная или просьба учителя: составить, поправить.
     text: str = Field(default="", max_length=20000)
     # .docx целиком в base64: файл маленький, а multipart ради него — лишняя зависимость.
     docx: str = Field(default="", max_length=4_000_000)
+    # Текущий тест: ИИ правит его по просьбе, а не собирает заново.
+    questions: list[Question] = Field(default=[], max_length=100)
 
 
 class ConvertJob(BaseModel):
     job: str
 
 
-class ConvertedLine(BaseModel):
-    line: str
-    guessed: bool
-    note: str
-    error: str
+class ConvertOut(BaseModel):
+    questions: list[ConvertedQuestion]
+    # Вопросы ИИ, которые не удалось показать ученику: текст и причина.
+    skipped: list[str]
 
 
 class TestRow(BaseModel):
@@ -695,7 +693,7 @@ class TestReport(BaseModel):
 
 class AcceptIn(BaseModel):
     gap: int = Field(ge=0)
-    answer: str = Field(min_length=1, max_length=300)
+    answer: str = Field(min_length=1, max_length=1000)
 
 
 class StudentTest(BaseModel):
@@ -716,7 +714,7 @@ class StudentTest(BaseModel):
 
 
 class SubmitIn(BaseModel):
-    answers: list[Annotated[str, Field(max_length=300)]] = Field(max_length=500)
+    answers: list[Annotated[str, Field(max_length=1000)]] = Field(max_length=500)
 
 
 class SummaryStudent(BaseModel):

@@ -26,7 +26,7 @@ MINUTES = (15, 20, 30)
 
 # Присланная контрольная ждёт, пока учитель выберет класс и время. Процесс бота один;
 # после перезапуска учитель пришлёт текст заново — черновик в базе не нужен.
-pending: dict[int, tuple[str, str]] = {}
+pending: dict[int, tuple[str, list[dict[str, Any]]]] = {}
 
 
 def split_message(text: str, limit: int = MESSAGE_LIMIT) -> list[str]:
@@ -41,13 +41,26 @@ def split_message(text: str, limit: int = MESSAGE_LIMIT) -> list[str]:
     return [*chunks, current] if current else chunks
 
 
-def render_test(entries: list[tuple[str, str]]) -> tuple[str, list[str], list[int]]:
-    """Строки с ошибкой пропускаются. Возвращает текст для запуска, его показ
-    по сообщениям (номера — как в исходном списке) и номера пропущенных строк."""
-    good = [(n, line) for n, (line, error) in enumerate(entries, 1) if not error]
-    skipped = [n for n, (_, error) in enumerate(entries, 1) if error]
-    shown = split_message("\n".join(f"{n}. {line}" for n, line in good))
-    return "\n".join(line for _, line in good), shown, skipped
+def _gap(gap: dict[str, Any]) -> str:
+    options = f" {{{' / '.join(gap['options'])}}}" if gap.get("options") else ""
+    if gap.get("long"):
+        return " → " + " | ".join(gap["answers"]) + options
+    hint = f" ({gap['hint']})" if gap["hint"] else ""
+    return f"[{' | '.join(gap['answers'])}]{hint}{options}"
+
+
+def render_test(questions: list[dict[str, Any]]) -> list[str]:
+    """Тест с ключом для учителя: задание — когда меняется, под вопросом —
+    что ИИ просит проверить. По сообщениям, если длинный."""
+    lines, task = [], ""
+    for n, q in enumerate(questions, 1):
+        if q["task"] and q["task"] != task:
+            lines += ["", f"📌 {q['task']}"]
+        task = q["task"]
+        lines.append(f"{n}. " + "".join(p if isinstance(p, str) else _gap(p) for p in q["parts"]))
+        if q.get("note"):
+            lines.append(f"⚠️ {q['note']}")
+    return split_message("\n".join(lines).strip())
 
 
 def exam_keyboard(classes: list[dict[str, Any]]) -> InlineKeyboardMarkup | None:
@@ -91,52 +104,47 @@ async def _teacher_classes(message: Message, api: VocabAPI) -> list[dict[str, An
         return None
 
 
-async def _wait_conversion(api: VocabAPI, tg_id: int, job: str) -> list[dict[str, Any]]:
+async def _wait_conversion(api: VocabAPI, tg_id: int, job: str) -> dict[str, Any]:
     # Конец гарантирует API: разбор либо готов, либо упал с ошибкой ИИ.
     while True:
         await asyncio.sleep(POLL_SECONDS)
-        lines = await api.convert_result(tg_id, job)
-        if lines is not None:
-            return lines
+        result = await api.convert_result(tg_id, job)
+        if result is not None:
+            return result
 
 
-async def _entries(message: Message, api: VocabAPI, text: str) -> list[tuple[str, str]] | None:
-    """(строка, ошибка) по каждой строке теста. ИИ зовём, только если текст не в формате."""
-    questions, errors = classwork.parse_text(text)
-    if questions and not errors:
-        return [(classwork.NUMBER.sub("", raw).strip(), "") for raw in text.splitlines() if raw.strip()]
-    await message.answer("Разбираю контрольную, это до двух минут…")
+async def _convert(message: Message, api: VocabAPI, text: str) -> dict[str, Any] | None:
+    await message.answer("Собираю тест, это до двух минут…")
     tg_id = message.from_user.id
     try:
         job = await api.convert_test(tg_id, text[:20000])
-        lines = await _wait_conversion(api, tg_id, job["job"])
+        return await _wait_conversion(api, tg_id, job["job"])
     except httpx.HTTPStatusError as exc:
         if exc.response.status_code not in (404, 422, 502):
             raise
         await message.answer(exc.response.json()["detail"])
         return None
-    return [(r["line"], r["error"]) for r in lines]
 
 
 async def _offer(message: Message, api: VocabAPI, classes: list[dict[str, Any]], text: str, title: str) -> None:
-    entries = await _entries(message, api, text)
-    if entries is None:
+    result = await _convert(message, api, text)
+    if result is None:
         return
-    ready, shown, skipped = render_test(entries)
-    if not shown:
-        await message.answer("Не нашёл ни одного вопроса. Ответ пишется в квадратных скобках: She [doesn't like] coffee.")
+    questions = result["questions"]
+    if not questions:
+        await message.answer("Не нашёл ни одного задания.")
         return
-    for chunk in shown:
+    for chunk in render_test(questions):
         await message.answer(chunk)
     keyboard = exam_keyboard(classes)
     if keyboard is None:
         await message.answer("Сначала привяжи группу: напиши /bind в группе класса.")
         return
-    pending[message.from_user.id] = (title, ready)
-    note = f"\nНе вышло превратить в вопрос, эти строки пропущу: {', '.join(map(str, skipped))}." if skipped else ""
+    pending[message.from_user.id] = (title, questions)
+    skipped = "\nНе вышло превратить в вопрос, пропущу:\n" + "\n".join(result["skipped"]) if result["skipped"] else ""
     await message.answer(
-        f"Вопросов: {len(ready.splitlines())}. Проверь ответы в квадратных скобках. "
-        f"Что-то не так: поправь текст и пришли его с командой /test.{note}",
+        f"Вопросов: {len(questions)}. Проверь ответы в квадратных скобках. "
+        f"Что-то не так: пришли /test с контрольной и тем, что поправить, или собери тест в мини-аппе.{skipped}",
         reply_markup=keyboard,
     )
 
@@ -144,7 +152,7 @@ async def _offer(message: Message, api: VocabAPI, classes: list[dict[str, Any]],
 @router.message(Command("test"), F.chat.type == "private")
 async def test_command(message: Message, command: CommandObject, api: VocabAPI, cfg: Settings) -> None:
     if not command.args:
-        await message.answer("Пришли /test и текст контрольной в одном сообщении или файл .docx.")
+        await message.answer("Пришли /test и текст контрольной или просьбу («15 вопросов на Past Simple») в одном сообщении, или файл .docx.")
         return
     classes = await _teacher_classes(message, api)
     if classes is None:

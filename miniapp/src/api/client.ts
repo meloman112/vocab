@@ -27,10 +27,10 @@ import type {
   ReviewResult,
   Stats,
   WordEdit,
-  ConvertedLine,
+  Converted,
+  Question,
   SchoolClass,
   StudentTest,
-  TestPreview,
   TestReport,
   TestRow,
 } from './types';
@@ -163,21 +163,19 @@ export const api = {
     createClass: (name: string) => send<SchoolClass>('POST', '/teacher/classes', { name }),
     tests: () => request<TestRow[]>('/teacher/tests'),
     test: (id: number) => request<TestReport>(`/teacher/tests/${id}`),
-    preview: (text: string, signal?: AbortSignal) =>
-      request<TestPreview>('/teacher/tests/preview', { method: 'POST', body: JSON.stringify({ text }), signal }),
     /** ИИ думает дольше минуты, а прокси рвёт запрос на 60 с — поэтому запуск и опрос. */
-    convert: async (source: { text?: string; docx?: string }) => {
+    convert: async (source: { text: string; docx: string; questions: Question[] }) => {
       const { job } = await send<{ job: string }>('POST', '/teacher/tests/convert', source);
       for (;;) {
         await new Promise((resolve) => setTimeout(resolve, 3000));
-        const lines = await request<ConvertedLine[] | null>(`/teacher/tests/convert/${job}`);
-        if (lines) return lines;
+        const result = await request<Converted | null>(`/teacher/tests/convert/${job}`);
+        if (result) return result;
       }
     },
-    createTest: (test: { title: string; class_id: number; due: string; text: string }) =>
+    createTest: (test: { title: string; class_id: number; due: string; questions: Question[] }) =>
       send<{ id: number; sent: number }>('POST', '/teacher/tests', test),
     /** Контрольная на уроке: время пошло сразу. */
-    startLesson: (test: { title: string; class_id: number; minutes: number; text: string }) =>
+    startLesson: (test: { title: string; class_id: number; minutes: number; questions: Question[] }) =>
       send<{ id: number; sent: number }>('POST', '/teacher/tests/live', test),
     finishTest: (id: number) => send<void>('POST', `/teacher/tests/${id}/finish`),
     acceptAnswer: (testId: number, gap: number, answer: string) =>
