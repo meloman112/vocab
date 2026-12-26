@@ -73,6 +73,7 @@ export function ExerciseRun(props: RunProps) {
   const parts = partsOf(book, key);
   const slots = slotsOf(book, key);
   const accepted = progress.accepted[key] ?? {};
+  const itemRule = item.note?.rule ? book.rules[item.note.rule] : undefined;
 
   function session(k: string): Session {
     let s = sessions.current.get(k);
@@ -231,7 +232,9 @@ export function ExerciseRun(props: RunProps) {
 
       {/* key — задание: поля ввода неуправляемые и должны пересоздаваться. */}
       <section className="g-sheet" ref={sheetRef} key={`${key}-${mode}`}>
-        <p className="g-task">{review ? `Упражнение ${ex.id}. ${ex.task}` : ex.task}</p>
+        <p className="g-task">
+          {review ? `Упражнение ${ex.id}. ` : ''}{ex.task}{item.note?.cue ? ` ${item.note.cue}` : ''}
+        </p>
         {ex.tenses && (
           <p className="g-tenses">Времена: {[...ex.tenses].map((t) => TENSES[t as Tense].name).join(' · ')}</p>
         )}
@@ -267,7 +270,7 @@ export function ExerciseRun(props: RunProps) {
         )}
 
         <FeedbackView s={s} slots={slots} fresh={s.fresh} clean={progress.results[key]?.clean} note={item.note}
-          rule={ruleFor(book, ex, s.bad.find((b) => b.rule)?.rule, slots.find((x) => x.tense)?.tense)}
+          rule={itemRule ?? ruleFor(book, ex, s.bad.find((b) => b.rule)?.rule, slots.find((x) => x.tense)?.tense)}
           onHint={(n) => { s.hints = n; rerender(); }}
           onRecheck={recheck}
           onShow={() => { for (const b of s.bad) s.shown[b.j] = true; s.hints = 3; rerender(); }} />

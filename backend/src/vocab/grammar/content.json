@@ -125,16 +125,6 @@
    "formula": "remember / forget + to V — не забыть сделать · + Ving — помнить, что сделал\nstop + to V — остановиться, чтобы · + Ving — перестать\ntry + to V — пытаться · + Ving — попробовать как способ\nregret + to V — с сожалением сообщаю · + Ving — жалею, что сделал",
    "text": "He forgot to turn off the stove (не выключил). I’ll never forget meeting you (помню встречу). He stopped smoking (бросил) — He stopped to buy a newspaper (остановился, чтобы купить). Mean + to V — намереваться, mean + Ving — означать. Sorry to interrupt — извините, что перебиваю; sorry for shouting — за то, что уже было."
   },
-  "modals": {
-   "title": "Модальные глаголы",
-   "formula": "must / have to — обязанность · mustn’t — запрет\ndon’t have to / needn’t — не обязательно\ncan / could — умение, просьба · may / might — возможно\nshould — совет · shall I / we? — предложение\nmust — уверен, что да · can’t — уверен, что нет\nhad to, managed to, was able to — прошлое",
-   "text": "He worked all night — he must be exhausted (уверенный вывод). That can’t be the right key (невозможно). You mustn’t share this — запрет, You don’t have to bring food — не нужно. Shall I switch off the lights? — предлагаю. Could you hold the door? — вежливая просьба. В прошлом обязанность — had to, удалось — managed to / was able to."
-  },
-  "modals-perfect": {
-   "title": "Модальный глагол + have + V3",
-   "formula": "should have V3 — надо было, но не сделал\nneedn’t have V3 — сделал зря\nmust have V3 — наверняка сделал\ncan’t have V3 — не может быть, чтобы сделал",
-   "text": "You should have listened more carefully (критика прошлого). You needn’t have booked a hotel (сделал, но не нужно было). He must have forgotten about the deadline (вывод о прошлом). She might have missed the train (возможно)."
-  },
   "inf-tenses": {
    "title": "Времена инфинитива",
    "formula": "to V0 — одновременно, факт\nto be Ving — идёт сейчас\nto have V3 — раньше, результат\nto have been Ving — длилось до сих пор",
@@ -174,6 +164,61 @@
    "title": "Следствие и противопоставление",
    "formula": "so — поэтому · therefore — следовательно\nhowever / nevertheless / yet — однако\nwhereas — тогда как",
    "text": "It was late, so we went home — прямая причина и результат. He didn’t prepare; therefore, he failed — логический вывод, формальный стиль. She was tired. However, she continued working — противопоставление между предложениями. She prefers tea, whereas he likes coffee — контраст двух фактов."
+  },
+  "modal-necessity": {
+   "title": "1. Необходимость",
+   "formula": "must + V0 · have/has to + V0 · had to + V0 · will have to + V0",
+   "text": "Выбор зависит от источника обязанности. Must подчёркивает собственное решение или требование говорящего. Have to выражает внешнее правило или обстоятельства. Для прошедшего и будущего времени в книге даны had to и will have to."
+  },
+  "modal-advice": {
+   "title": "2. Совет",
+   "formula": "should / ought to + V0 · must + V0 для настойчивого совета",
+   "text": "Should и ought to выражают совет. Must передаёт настойчивый совет. Shouldn’t подходит для совета воздержаться от действия."
+  },
+  "modal-no-necessity": {
+   "title": "3. Отсутствие необходимости",
+   "formula": "needn’t / don’t (doesn’t) have to / don’t (doesn’t) need to + V0\ndidn’t have to / didn’t need to + V0 · needn’t have + V3",
+   "text": "Если сейчас что-то необязательно, подойдут needn’t, don’t have to и don’t need to. Для прошлого книга сопоставляет didn’t have to или didn’t need to, когда действие было необязательно и его не сделали, и needn’t have + V3, когда его всё-таки сделали зря."
+  },
+  "modal-permission": {
+   "title": "4. Разрешение",
+   "formula": "Can / Could / May I + V0? · can / may + V0 · can’t / may not + V0",
+   "text": "Can I — обычная просьба о разрешении, Could I — вежливая, May I — формальная. Чтобы дать разрешение, употребляй can или may. Для отказа подходят can’t и may not."
+  },
+  "modal-offer": {
+   "title": "5. Предложение",
+   "formula": "Shall I + V0? · Shall we + V0? = Let’s + V0.",
+   "text": "Shall I предлагает что-то сделать для собеседника. Shall we предлагает сделать что-то вместе. В вопросе с уже напечатанным we вставь shall."
+  },
+  "modal-request": {
+   "title": "6. Просьба",
+   "formula": "Can / Will you + V0? · Could / Would you + V0?",
+   "text": "Так просят собеседника сделать что-то. Can и will подходят для обычной просьбы, could и would звучат вежливее."
+  },
+  "modal-ability": {
+   "title": "7. Способность",
+   "formula": "can / could + V0 · was/were able to + V0",
+   "text": "Can выражает общую способность сейчас, could — в прошлом. Для одного успешного действия в прошлом книга даёт was/were able to. О конкретной неудаче можно сказать couldn’t или wasn’t/weren’t able to. Для восприятия с hear, smell, feel, see и taste книга предлагает can/could. В Workbook для возможности в будущем также встречается will be able to."
+  },
+  "modal-possibility": {
+   "title": "8. Возможность",
+   "formula": "may / might / could + V0 · could have + V3",
+   "text": "May, might и could выражают возможность без уверенности. Could have + V3 в примере этого раздела означает, что что-то могло произойти, но не произошло. Для предположения о том, что, возможно, произошло, в разделе о perfect infinitive на с. 44 показана форма may have + V3."
+  },
+  "modal-prohibition": {
+   "title": "9. Запрет",
+   "formula": "mustn’t / can’t + V0",
+   "text": "Mustn’t и can’t выражают запрет. Don’t have to, don’t need to и needn’t означают, что действие необязательно."
+  },
+  "modal-criticism": {
+   "title": "10. Критика прошлого",
+   "formula": "should have + V3",
+   "text": "Should have + V3 критикует уже прошедшее действие: его следовало сделать или сделать иначе. В Workbook допустима и эквивалентная форма ought to have + V3."
+  },
+  "modal-deduction": {
+   "title": "11. Логический вывод",
+   "formula": "must / can’t + V0 · must / can’t have + V3 для вывода о прошлом",
+   "text": "Must выражает уверенный положительный вывод по признакам, can’t — уверенный отрицательный вывод. В заданиях на вывод о прошлом после модального глагола нужен perfect infinitive (have + V3)."
   }
  },
  "topics": [
@@ -12652,14 +12697,22 @@
    "id": "modals",
    "title": "Модальные глаголы",
    "rules": [
-    "modals",
-    "modals-perfect"
+    "modal-necessity",
+    "modal-advice",
+    "modal-no-necessity",
+    "modal-permission",
+    "modal-offer",
+    "modal-request",
+    "modal-ability",
+    "modal-possibility",
+    "modal-prohibition",
+    "modal-criticism",
+    "modal-deduction"
    ],
    "exercises": [
     {
      "id": 109,
      "tenses": "",
-     "rule": "modals",
      "choices": [
       "must",
       "can",
@@ -12677,136 +12730,164 @@
       "don't have to",
       "managed to"
      ],
-     "task": "Вставьте подходящий модальный глагол: must, have to, can, could, may, might, should, shall, needn’t, mustn’t, can’t…",
+     "task": "Вставьте подходящую форму из Grammar Book. Учитывайте функцию, время и контекст.",
      "items": [
-      "The lights are off. He {||=can't|cannot} be at home. The house is completely dark.",
-      "{||=Can|May|Could} I leave my bag here? I won’t be long.",
+      "The lights are off. He {||=can't} be at home. The house is completely dark.",
+      "{||=Can|Could|May} I leave my bag here? I won’t be long.",
       "You {||=should|ought to} have listened to the instructions more carefully. That’s why the task is done incorrectly.",
-      "You {||=must|have to} wear protective gloves in this area. It’s a safety rule.",
+      "You {||=have to} wear protective gloves in this area. It’s a safety rule.",
       "She {||=can} play the violin very well. She’s been taking lessons for ten years.",
       "We’re not sure yet. We {||=might|may|could} go abroad this summer. Nothing has been booked.",
-      "You {||=shouldn't|mustn't} interrupt the speaker. It’s considered rude.",
-      "{||=Shall|Should|Can|Could} we continue after a short break? Everyone looks tired.",
+      "You {||=shouldn't|ought not to} interrupt the speaker. It’s considered rude.",
+      "{||=Shall} we continue after a short break? Everyone looks tired.",
       "He worked all night. He {||=must} be exhausted. He hasn’t slept at all.",
       "You {||=don't have to|don't need to|needn't} bring any food. Everything is provided. Lunch is included.",
       "She feels stressed. She {||=should|ought to} take a few days off. It might help her relax.",
       "Yesterday I {||=had to} stay late to finish the report. The deadline was strict.",
-      "That {||=can't|cannot} be the correct answer. It doesn’t match the question.",
+      "That {||=can't} be the correct answer. It doesn’t match the question.",
       "{||=Could|Can|Would|Will} you hold the door for me, please? My hands are full.",
-      "You {||=should|must|ought to} take this decision seriously. It will affect your future.",
-      "She’s only fifteen. She {||=can't|cannot|mustn't} drive on her own. She doesn’t have a license.",
-      "He {||=must have|might have|may have} forgotten about the deadline. He never misses meetings, but today he didn’t show up.",
-      "We {||=must|have to} submit the application by Friday. Otherwise it won’t be accepted.",
-      "You {||=needn't|shouldn't} have worried so much. The issue was minor.",
-      "{||=Can|Could|May|Shall} I help you with that? You look a bit busy."
+      "You {||=should|ought to|must} take this decision seriously. It will affect your future.",
+      "She’s only fifteen. She {||=can't|mustn't} drive on her own. She doesn’t have a license.",
+      "He {||=may have|might have} forgotten about the deadline. He never misses meetings, but today he didn’t show up.",
+      "We {||=have to} submit the application by Friday. Otherwise it won’t be accepted.",
+      "You {||=needn't} have worried so much. The issue was minor.",
+      "{||=Shall} I help you with that? You look a bit busy."
      ],
      "notes": [
       {
        "en": "The lights are off. He can't be at home. The house is completely dark.",
        "ru": "Свет выключен. Его не может быть дома. В доме совсем темно.",
-       "why": "Can't be выражает уверенность, что что-то невозможно: свет выключен, в доме темно."
+       "why": "Темнота служит основанием для отрицательного вывода. Can’t выражает уверенность, что его дома нет.",
+       "rule": "modal-deduction"
       },
       {
        "en": "Can I leave my bag here? I won’t be long.",
        "ru": "Можно оставить здесь сумку? Я ненадолго.",
-       "why": "Can/May/Could I... — просьба о разрешении."
+       "why": "Can, could и may подходят для просьбы разрешить оставить сумку. Выбор зависит от степени формальности.",
+       "rule": "modal-permission"
       },
       {
        "en": "You should have listened to the instructions more carefully. That’s why the task is done incorrectly.",
        "ru": "Тебе следовало внимательнее слушать инструкции. Поэтому задание выполнено неверно.",
-       "why": "Should have + V3 — упрёк за прошлое: задание уже выполнено неверно."
+       "why": "Задание выполнено неверно. Should have listened или ought to have listened критикует то, как человек слушал инструкции.",
+       "rule": "modal-criticism"
       },
       {
-       "en": "You must wear protective gloves in this area. It’s a safety rule.",
+       "en": "You have to wear protective gloves in this area. It’s a safety rule.",
        "ru": "В этой зоне необходимо носить защитные перчатки. Это правило безопасности.",
-       "why": "Must / have to выражают обязанность; причина — правило безопасности."
+       "why": "Защитные перчатки требуются правилами безопасности. Внешнюю обязанность здесь выражает have to.",
+       "rule": "modal-necessity",
+       "cue": "Вырази обязанность, заданную извне."
       },
       {
        "en": "She can play the violin very well. She’s been taking lessons for ten years.",
        "ru": "Она очень хорошо играет на скрипке. Она берёт уроки уже десять лет.",
-       "why": "Can выражает умение; десять лет уроков подтверждают навык."
+       "why": "Десять лет уроков объясняют нынешний навык. Общую способность в настоящем выражает can.",
+       "rule": "modal-ability"
       },
       {
        "en": "We’re not sure yet. We might go abroad this summer. Nothing has been booked.",
        "ru": "Мы пока не уверены. Возможно, летом поедем за границу. Ничего не забронировано.",
-       "why": "Might / may / could выражают возможность; not sure и «ничего не забронировано» показывают неуверенность."
+       "why": "Планы ещё не определены, поэтому may, might и could подходят для возможной поездки.",
+       "rule": "modal-possibility"
       },
       {
        "en": "You shouldn't interrupt the speaker. It’s considered rude.",
-       "ru": "Нельзя перебивать выступающего. Это считается невежливым.",
-       "why": "Shouldn't / mustn't выражают запрет или совет не делать; причина — невежливо."
+       "ru": "Не стоит перебивать выступающего. Это считается невежливым.",
+       "why": "Shouldn’t или ought not to даёт совет не перебивать из вежливости.",
+       "rule": "modal-advice",
+       "cue": "Дай совет воздержаться от действия."
       },
       {
        "en": "Shall we continue after a short break? Everyone looks tired.",
        "ru": "Продолжим после короткого перерыва? Все выглядят уставшими.",
-       "why": "Shall we... — предложение сделать что-то вместе."
+       "why": "Говорящий предлагает вместе продолжить после перерыва. Форма предложения из книги — Shall we…?",
+       "rule": "modal-offer",
+       "cue": "Предложи сделать это вместе по формуле из Grammar Book."
       },
       {
        "en": "He worked all night. He must be exhausted. He hasn’t slept at all.",
        "ru": "Он работал всю ночь. Он, должно быть, измотан. Он совсем не спал.",
-       "why": "Must be выражает уверенную догадку: работал всю ночь и не спал."
+       "why": "Из бессонной ночи говорящий делает уверенный вывод об усталости. Это значение must.",
+       "rule": "modal-deduction"
       },
       {
        "en": "You don't have to bring any food. Everything is provided. Lunch is included.",
        "ru": "Тебе не нужно приносить еду. Всё предоставлено. Обед включён.",
-       "why": "Don't have to / needn't — отсутствие необходимости: всё уже предоставлено."
+       "why": "Еду уже предоставляют. Её приносить необязательно, поэтому подходят don’t have to, don’t need to и needn’t.",
+       "rule": "modal-no-necessity"
       },
       {
        "en": "She feels stressed. She should take a few days off. It might help her relax.",
        "ru": "Она чувствует стресс. Ей стоит взять несколько выходных. Это может помочь расслабиться.",
-       "why": "Should / ought to даёт совет; обоснование — это поможет расслабиться."
+       "why": "Отдых может помочь снять стресс. Это совет через should или ought to.",
+       "rule": "modal-advice"
       },
       {
        "en": "Yesterday I had to stay late to finish the report. The deadline was strict.",
        "ru": "Вчера мне пришлось задержаться, чтобы закончить отчёт. Срок был жёстким.",
-       "why": "Had to — прошедшее время от have to: yesterday и жёсткий срок говорят об обязанности."
+       "why": "Yesterday относит обязанность к прошлому, поэтому нужно had to.",
+       "rule": "modal-necessity"
       },
       {
        "en": "That can't be the correct answer. It doesn’t match the question.",
        "ru": "Это не может быть правильным ответом. Он не соответствует вопросу.",
-       "why": "Can't be выражает уверенность, что что-то невозможно: ответ не соответствует вопросу."
+       "why": "Ответ не соответствует вопросу. Это основание для уверенного отрицательного вывода с can’t.",
+       "rule": "modal-deduction"
       },
       {
        "en": "Could you hold the door for me, please? My hands are full.",
        "ru": "Не могли бы вы придержать мне дверь? У меня заняты руки.",
-       "why": "Could/Can/Would/Will you... — вежливая просьба."
+       "why": "Говорящий просит собеседника придержать дверь. Подходят can, will, could и would, в зависимости от степени вежливости.",
+       "rule": "modal-request"
       },
       {
        "en": "You should take this decision seriously. It will affect your future.",
        "ru": "Тебе следует серьёзно отнестись к этому решению. Оно повлияет на твоё будущее.",
-       "why": "Should / must / ought to выражают совет или важность: решение повлияет на будущее."
+       "why": "Важность решения объясняет совет. Should и ought to звучат нейтрально, must — настойчиво.",
+       "rule": "modal-advice",
+       "cue": "Дай совет."
       },
       {
        "en": "She’s only fifteen. She can't drive on her own. She doesn’t have a license.",
        "ru": "Ей всего пятнадцать. Она не может ездить за рулём одна. У неё нет прав.",
-       "why": "Can't / mustn't выражают невозможность или запрет: возраст и отсутствие прав."
+       "why": "Возраст и отсутствие прав ограничивают её право водить. Запрет выражают can’t или mustn’t.",
+       "rule": "modal-prohibition",
+       "cue": "Вырази запрет на самостоятельное вождение."
       },
       {
-       "en": "He must have forgotten about the deadline. He never misses meetings, but today he didn’t show up.",
-       "ru": "Он, должно быть, забыл о крайнем сроке. Он никогда не пропускает встречи, а сегодня не пришёл.",
-       "why": "Must / might / may have + V3 — предположение о прошлом: сегодня не пришёл."
+       "en": "He may have forgotten about the deadline. He never misses meetings, but today he didn’t show up.",
+       "ru": "Возможно, он забыл о крайнем сроке. Он никогда не пропускает встречи, а сегодня не пришёл.",
+       "why": "Отсутствие на встрече допускает предположение о забытом сроке. May have и might have передают неуверенность о прошлом.",
+       "rule": "modal-possibility",
+       "cue": "Вырази предположение о прошлом без уверенности."
       },
       {
-       "en": "We must submit the application by Friday. Otherwise it won’t be accepted.",
+       "en": "We have to submit the application by Friday. Otherwise it won’t be accepted.",
        "ru": "Мы должны подать заявку до пятницы. Иначе её не примут.",
-       "why": "Must / have to выражают обязанность; otherwise указывает на последствия."
+       "why": "Срок установлен условиями подачи заявки. Внешнюю обязанность выражает have to.",
+       "rule": "modal-necessity",
+       "cue": "Вырази обязанность, заданную извне."
       },
       {
        "en": "You needn't have worried so much. The issue was minor.",
-       "ru": "Тебе не стоило так сильно волноваться. Проблема была незначительной.",
-       "why": "Needn't have + V3: действие совершено, но было лишним; проблема была мелкой."
+       "ru": "Тебе незачем было так сильно волноваться. Проблема была незначительной.",
+       "why": "Человек уже поволновался, хотя повода для этого не было. Needn’t сочетается с уже напечатанным have worried.",
+       "rule": "modal-no-necessity",
+       "cue": "Покажи, что действие уже сделали, хотя оно было лишним."
       },
       {
-       "en": "Can I help you with that? You look a bit busy.",
+       "en": "Shall I help you with that? You look a bit busy.",
        "ru": "Помочь вам с этим? Вы выглядите немного занятым.",
-       "why": "Can/Could/May/Shall I... — предложение помощи."
+       "why": "Говорящий предлагает помощь. Для предложения сделать что-то для собеседника книга даёт Shall I…?",
+       "rule": "modal-offer",
+       "cue": "Предложи сделать это для собеседника по формуле из Grammar Book."
       }
      ]
     },
     {
      "id": 110,
      "tenses": "",
-     "rule": "modals",
      "choices": [
       "must",
       "can",
@@ -12824,136 +12905,163 @@
       "don't have to",
       "managed to"
      ],
-     "task": "Вставьте подходящий модальный глагол.",
+     "task": "Вставьте подходящую форму из Grammar Book. Учитывайте функцию, время и контекст.",
      "items": [
-      "This badge is required. You {||=must|have to} show it at reception. Security rules apply.",
-      "{||=Shall|Should|Can} I switch off the lights? No one else is here.",
+      "This badge is required. You {||=have to} show it at reception. Security rules apply.",
+      "{||=Shall} I switch off the lights? No one else is here.",
       "She {||=should|ought to} have prepared better for the interview. She couldn’t answer basic questions.",
-      "The office is closed. They {||=can't|cannot} be working today. It’s a public holiday.",
-      "You {||=mustn't|must not|can't} share this information with anyone. It’s confidential.",
+      "The office is closed. They {||=can't} be working today. It’s a public holiday.",
+      "You {||=mustn't|can't} share this information with anyone. It’s confidential.",
       "He {||=can} speak French fluently. He lived in Paris for five years.",
       "We haven’t decided yet. We {||=might|may|could} move the meeting to Monday. It depends on the schedule.",
       "You {||=needn't} have booked a hotel. Accommodation was provided by the company.",
       "{||=Could|Can|Would|Will} you send me the file by email, please? I need it today.",
-      "She looks pale. She {||=should|must|ought to} see a doctor. This doesn’t look normal.",
+      "She looks pale. She {||=should|ought to|must} see a doctor. This doesn’t look normal.",
       "Yesterday we {||=had to} cancel the event. The venue was flooded.",
-      "That {||=can't|cannot} be the right key. It doesn’t fit the lock.",
-      "You {||=shouldn't|mustn't} raise your voice during negotiations. It damages trust.",
-      "{||=Shall|Should|Can|Could} we invite them to join us? There’s enough space.",
-      "He {||=managed to|was able to} solve the problem after several attempts. It took him hours.",
-      "You {||=must|have to} attend the briefing tomorrow. It’s mandatory for everyone.",
+      "That {||=can't} be the right key. It doesn’t fit the lock.",
+      "You {||=shouldn't|ought not to} raise your voice during negotiations. It damages trust.",
+      "{||=Shall} we invite them to join us? There’s enough space.",
+      "He {||=was able to} solve the problem after several attempts. It took him hours.",
+      "You {||=will have to|have to} attend the briefing tomorrow. It’s mandatory for everyone.",
       "She {||=should|ought to} have told him the truth. Now the situation is worse.",
       "The streets are empty. Everyone {||=must} be asleep. It’s after midnight.",
       "You {||=don't have to|don't need to|needn't} buy anything. I’ve already paid.",
-      "{||=Shall|Can|Could|Should} I make you some tea? You look tired."
+      "{||=Shall} I make you some tea? You look tired."
      ],
      "notes": [
       {
-       "en": "This badge is required. You must show it at reception. Security rules apply.",
+       "en": "This badge is required. You have to show it at reception. Security rules apply.",
        "ru": "Этот бейдж обязателен. Его нужно показывать на ресепшене. Действуют правила безопасности.",
-       "why": "Must / have to выражают обязанность; причина — правила безопасности."
+       "why": "Требование предъявить пропуск действует по правилам охраны. Внешнюю обязанность выражает have to.",
+       "rule": "modal-necessity",
+       "cue": "Вырази обязанность, заданную извне."
       },
       {
        "en": "Shall I switch off the lights? No one else is here.",
        "ru": "Выключить свет? Здесь больше никого нет.",
-       "why": "Shall/Should/Can I... — предложение сделать что-то или вопрос о действии."
+       "why": "Говорящий предлагает выключить свет. Для предложения своего действия используется Shall I…?",
+       "rule": "modal-offer",
+       "cue": "Предложи сделать это для собеседника по формуле из Grammar Book."
       },
       {
        "en": "She should have prepared better for the interview. She couldn’t answer basic questions.",
        "ru": "Ей следовало лучше подготовиться к собеседованию. Она не смогла ответить на базовые вопросы.",
-       "why": "Should have + V3 — упрёк за прошлое: не ответила на вопросы."
+       "why": "Слабые ответы на собеседовании показывают, что следовало лучше подготовиться. Здесь подходят should have prepared и ought to have prepared.",
+       "rule": "modal-criticism"
       },
       {
        "en": "The office is closed. They can't be working today. It’s a public holiday.",
        "ru": "Офис закрыт. Они не могут сегодня работать. Сегодня государственный праздник.",
-       "why": "Can't be + Ving выражает уверенность, что что-то невозможно: офис закрыт, праздник."
+       "why": "Выходной и закрытый офис дают основания исключить, что люди сейчас работают. Такой вывод выражает can’t.",
+       "rule": "modal-deduction"
       },
       {
        "en": "You mustn't share this information with anyone. It’s confidential.",
        "ru": "Нельзя никому передавать эту информацию. Она конфиденциальна.",
-       "why": "Mustn't / can't выражают запрет; причина — информация конфиденциальна."
+       "why": "Конфиденциальность делает передачу информации запрещённой. Подходят mustn’t и can’t.",
+       "rule": "modal-prohibition"
       },
       {
        "en": "He can speak French fluently. He lived in Paris for five years.",
        "ru": "Он свободно говорит по-французски. Он пять лет жил в Париже.",
-       "why": "Can выражает умение; пять лет в Париже объясняют навык."
+       "why": "Жизнь в Париже объясняет нынешнее владение французским. Навык в настоящем выражает can.",
+       "rule": "modal-ability"
       },
       {
        "en": "We haven’t decided yet. We might move the meeting to Monday. It depends on the schedule.",
        "ru": "Мы ещё не решили. Возможно, перенесём встречу на понедельник. Это зависит от расписания.",
-       "why": "Might / may / could выражают возможность; it depends показывает неопределённость."
+       "why": "Расписание пока не определено. May, might и could выражают возможность переноса встречи.",
+       "rule": "modal-possibility"
       },
       {
        "en": "You needn't have booked a hotel. Accommodation was provided by the company.",
        "ru": "Тебе не нужно было бронировать отель. Жильё предоставила компания.",
-       "why": "Needn't have + V3: действие совершено, но не требовалось, потому что жильё уже предоставили."
+       "why": "Гостиницу уже забронировали, хотя жильё предоставила компания. Нужна форма needn’t перед готовым have booked.",
+       "rule": "modal-no-necessity"
       },
       {
        "en": "Could you send me the file by email, please? I need it today.",
        "ru": "Не могли бы вы отправить мне файл по почте? Он нужен мне сегодня.",
-       "why": "Could/Can/Would/Will you... — вежливая просьба."
+       "why": "Это просьба отправить файл. Для неё подходят can, will, could и would, в зависимости от степени вежливости.",
+       "rule": "modal-request"
       },
       {
        "en": "She looks pale. She should see a doctor. This doesn’t look normal.",
        "ru": "Она выглядит бледной. Ей стоит сходить к врачу. Это выглядит ненормально.",
-       "why": "Should / must / ought to выражают совет: бледность и ненормальный вид."
+       "why": "Бледность объясняет совет сходить к врачу. Обычный совет — should или ought to, настойчивый — must.",
+       "rule": "modal-advice",
+       "cue": "Дай совет."
       },
       {
        "en": "Yesterday we had to cancel the event. The venue was flooded.",
        "ru": "Вчера нам пришлось отменить мероприятие. Помещение затопило.",
-       "why": "Had to — прошедшее время от have to: yesterday и причина (затопило)."
+       "why": "Из-за затопления мероприятие пришлось отменить вчера. Вынужденность в прошлом выражает had to.",
+       "rule": "modal-necessity"
       },
       {
        "en": "That can't be the right key. It doesn’t fit the lock.",
        "ru": "Это не может быть тот ключ. Он не подходит к замку.",
-       "why": "Can't be выражает уверенность в невозможности: ключ не подходит к замку."
+       "why": "Ключ не подходит к замку. Can’t выражает уверенный вывод, что это не тот ключ.",
+       "rule": "modal-deduction"
       },
       {
        "en": "You shouldn't raise your voice during negotiations. It damages trust.",
-       "ru": "Нельзя повышать голос на переговорах. Это подрывает доверие.",
-       "why": "Shouldn't / mustn't выражают запрет или совет не делать; причина — вред доверию."
+       "ru": "Не стоит повышать голос на переговорах. Это подрывает доверие.",
+       "why": "Shouldn’t или ought not to даёт совет не повышать голос, чтобы сохранить доверие.",
+       "rule": "modal-advice",
+       "cue": "Дай совет воздержаться от действия."
       },
       {
        "en": "Shall we invite them to join us? There’s enough space.",
        "ru": "Пригласим их присоединиться к нам? Места достаточно.",
-       "why": "Shall we... — предложение сделать что-то вместе."
+       "why": "Говорящий предлагает вместе пригласить людей. Формула такого предложения — Shall we…?",
+       "rule": "modal-offer",
+       "cue": "Предложи сделать это вместе по формуле из Grammar Book."
       },
       {
-       "en": "He managed to solve the problem after several attempts. It took him hours.",
+       "en": "He was able to solve the problem after several attempts. It took him hours.",
        "ru": "Ему удалось решить проблему после нескольких попыток. На это ушли часы.",
-       "why": "Managed to / was able to — удалось выполнить конкретное действие в прошлом после усилий."
+       "why": "После нескольких попыток он действительно решил проблему. Один достигнутый результат в прошлом передаёт was able to.",
+       "rule": "modal-ability",
+       "cue": "Вырази способность как успешный результат в конкретной ситуации в прошлом."
       },
       {
-       "en": "You must attend the briefing tomorrow. It’s mandatory for everyone.",
+       "en": "You will have to attend the briefing tomorrow. It’s mandatory for everyone.",
        "ru": "Тебе нужно присутствовать на завтрашнем брифинге. Он обязателен для всех.",
-       "why": "Must / have to выражают обязанность; mandatory подтверждает необходимость."
+       "why": "Завтрашний брифинг обязателен для всех. Will have to выражает будущую необходимость; have to тоже возможно, поскольку tomorrow уже задаёт время.",
+       "rule": "modal-necessity",
+       "cue": "Вырази обязательность завтрашнего действия по внешнему правилу."
       },
       {
        "en": "She should have told him the truth. Now the situation is worse.",
        "ru": "Ей следовало сказать ему правду. Теперь ситуация хуже.",
-       "why": "Should have + V3 — упрёк за прошлое; теперь ситуация хуже."
+       "why": "Теперь ситуация ухудшилась. Ей следовало сказать правду раньше: should have told или ought to have told.",
+       "rule": "modal-criticism"
       },
       {
        "en": "The streets are empty. Everyone must be asleep. It’s after midnight.",
        "ru": "Улицы пусты. Все, должно быть, спят. Уже за полночь.",
-       "why": "Must be выражает уверенную догадку: пустые улицы и время после полуночи."
+       "why": "Поздний час и пустые улицы позволяют сделать уверенный вывод, что все спят. Это значение must.",
+       "rule": "modal-deduction"
       },
       {
        "en": "You don't have to buy anything. I’ve already paid.",
        "ru": "Тебе не нужно ничего покупать. Я уже заплатил.",
-       "why": "Don't have to / needn't — отсутствие необходимости: я уже заплатил."
+       "why": "Покупать ничего не требуется, потому что за всё уже заплатили. Подходят don’t have to, don’t need to и needn’t.",
+       "rule": "modal-no-necessity"
       },
       {
        "en": "Shall I make you some tea? You look tired.",
        "ru": "Сделать тебе чаю? Ты выглядишь усталым.",
-       "why": "Shall/Can/Could/Should I... — предложение помощи."
+       "why": "Говорящий предлагает приготовить чай собеседнику. Формула предложения помощи — Shall I…?",
+       "rule": "modal-offer",
+       "cue": "Предложи сделать это для собеседника по формуле из Grammar Book."
       }
      ]
     },
     {
      "id": 111,
      "tenses": "",
-     "rule": "modals",
      "choices": [
       "must",
       "can",
@@ -12971,136 +13079,162 @@
       "don't have to",
       "managed to"
      ],
-     "task": "Вставьте подходящий модальный глагол.",
+     "task": "Вставьте подходящую форму из Grammar Book. Учитывайте функцию, время и контекст.",
      "items": [
-      "You {||=must|have to} fasten your seatbelt. It’s the law.",
-      "{||=Can|May|Could} I sit here? Is this seat free?",
-      "He {||=can't|cannot} be joking. His tone is completely serious.",
+      "You {||=have to} fasten your seatbelt. It’s the law.",
+      "{||=Can|Could|May} I sit here? Is this seat free?",
+      "He {||=can't} be joking. His tone is completely serious.",
       "She {||=can} type very quickly. She works as a secretary.",
-      "You {||=shouldn't|mustn't} eat so much sugar. It’s bad for your health.",
+      "You {||=shouldn't|ought not to} eat so much sugar. It’s bad for your health.",
       "We {||=might|may|could} arrive late. There’s heavy traffic.",
-      "He {||=must|might|may} have missed the train. He usually arrives on time.",
-      "{||=Shall|Should|Could|Can} we take a different approach? This one isn’t working.",
-      "You {||=mustn't|must not|can't|cannot} use your phone during the exam. It’s against the rules.",
+      "He {||=must} have missed the train. He usually arrives on time.",
+      "{||=Shall} we take a different approach? This one isn’t working.",
+      "You {||=mustn't|can't} use your phone during the exam. It’s against the rules.",
       "She {||=should|ought to} have checked the figures. The report contains errors.",
       "Last winter I {||=had to} work from home. The roads were closed.",
       "That {||=must} be the correct explanation. Everything fits now.",
-      "You {||=must|have to} sign this document today. Without it, we can’t proceed.",
+      "You {||=have to} sign this document today. Without it, we can’t proceed.",
       "{||=Could|Can|Would|Will} you explain this point again, please? I didn’t understand it.",
       "He {||=can} drive confidently now. He passed the test last year.",
       "You {||=needn't} have printed the documents. We only needed digital copies.",
       "She looks relaxed. She {||=must} have finished her work. There’s nothing left to do.",
-      "You {||=shouldn't|mustn't} ignore customer feedback. It’s crucial for improvement.",
-      "{||=Can|May|Could} I leave a bit earlier today? I’ve completed all my tasks.",
+      "You {||=shouldn't|ought not to} ignore customer feedback. It’s crucial for improvement.",
+      "{||=Can|Could|May} I leave a bit earlier today? I’ve completed all my tasks.",
       "He {||=must} be under a lot of pressure. His performance has dropped."
      ],
      "notes": [
       {
-       "en": "You must fasten your seatbelt. It’s the law.",
+       "en": "You have to fasten your seatbelt. It’s the law.",
        "ru": "Нужно пристегнуть ремень безопасности. Это закон.",
-       "why": "Must / have to выражают обязанность; причина — закон."
+       "why": "Ремень нужно пристегнуть по закону. Внешняя обязанность выражается через have to.",
+       "rule": "modal-necessity",
+       "cue": "Вырази обязанность, заданную извне."
       },
       {
        "en": "Can I sit here? Is this seat free?",
        "ru": "Можно здесь сесть? Это место свободно?",
-       "why": "Can/May/Could I... — просьба о разрешении."
+       "why": "Говорящий спрашивает, можно ли ему сесть. Can I, Could I и May I различаются степенью формальности.",
+       "rule": "modal-permission"
       },
       {
        "en": "He can't be joking. His tone is completely serious.",
        "ru": "Он не может шутить. У него совершенно серьёзный тон.",
-       "why": "Can't be выражает уверенность в невозможности: тон серьёзный."
+       "why": "Серьёзный тон даёт основание исключить шутку. Уверенный отрицательный вывод выражает can’t.",
+       "rule": "modal-deduction"
       },
       {
        "en": "She can type very quickly. She works as a secretary.",
        "ru": "Она очень быстро печатает. Она работает секретарём.",
-       "why": "Can выражает умение; профессия секретаря подтверждает навык."
+       "why": "Речь о нынешнем навыке печати. Общую способность выражает can.",
+       "rule": "modal-ability"
       },
       {
        "en": "You shouldn't eat so much sugar. It’s bad for your health.",
        "ru": "Не стоит есть так много сахара. Это вредно для здоровья.",
-       "why": "Shouldn't / mustn't выражают совет или запрет не делать; причина — вред здоровью."
+       "why": "Вред для здоровья объясняет совет есть меньше сахара. Подходят shouldn’t и ought not to.",
+       "rule": "modal-advice",
+       "cue": "Дай совет воздержаться от действия."
       },
       {
        "en": "We might arrive late. There’s heavy traffic.",
        "ru": "Возможно, мы опоздаем. На дорогах пробки.",
-       "why": "Might / may / could выражают возможность; heavy traffic — причина."
+       "why": "Пробки делают опоздание возможным. Без уверенности подходят may, might и could.",
+       "rule": "modal-possibility"
       },
       {
        "en": "He must have missed the train. He usually arrives on time.",
        "ru": "Он, должно быть, опоздал на поезд. Обычно он приходит вовремя.",
-       "why": "Must / might / may have + V3 — предположение о прошлом: обычно приходит вовремя."
+       "why": "Говорящий делает уверенный вывод о пропущенном поезде. В форме must have missed слово have уже дано.",
+       "rule": "modal-deduction",
+       "cue": "Сделай уверенный вывод о прошлом."
       },
       {
        "en": "Shall we take a different approach? This one isn’t working.",
        "ru": "Попробуем другой подход? Этот не работает.",
-       "why": "Shall/Should/Could/Can we... — предложение изменить действие; this one isn't working."
+       "why": "Это предложение вместе выбрать другой подход. Формула из книги — Shall we…?",
+       "rule": "modal-offer",
+       "cue": "Предложи сделать это вместе по формуле из Grammar Book."
       },
       {
        "en": "You mustn't use your phone during the exam. It’s against the rules.",
        "ru": "Нельзя пользоваться телефоном во время экзамена. Это против правил.",
-       "why": "Mustn't / can't выражают запрет; причина — правила экзамена."
+       "why": "Экзаменационные правила запрещают телефон. Запрет выражают mustn’t и can’t.",
+       "rule": "modal-prohibition"
       },
       {
        "en": "She should have checked the figures. The report contains errors.",
        "ru": "Ей следовало проверить цифры. В отчёте ошибки.",
-       "why": "Should have + V3 — упрёк за прошлое: в отчёте есть ошибки."
+       "why": "Ошибки в отчёте показывают, что цифры следовало проверить. Подходят should have checked и ought to have checked.",
+       "rule": "modal-criticism"
       },
       {
        "en": "Last winter I had to work from home. The roads were closed.",
        "ru": "Прошлой зимой мне пришлось работать из дома. Дороги были закрыты.",
-       "why": "Had to — прошедшее время от have to: last winter и закрытые дороги."
+       "why": "Закрытые дороги вынудили работать из дома прошлой зимой. Подходит прошедшая форма had to.",
+       "rule": "modal-necessity"
       },
       {
        "en": "That must be the correct explanation. Everything fits now.",
        "ru": "Это, должно быть, правильное объяснение. Теперь всё сходится.",
-       "why": "Must be выражает уверенную догадку: теперь всё сходится."
+       "why": "Всё сходится. Must выражает уверенный положительный вывод.",
+       "rule": "modal-deduction"
       },
       {
-       "en": "You must sign this document today. Without it, we can’t proceed.",
+       "en": "You have to sign this document today. Without it, we can’t proceed.",
        "ru": "Сегодня нужно подписать этот документ. Без него мы не можем продолжать.",
-       "why": "Must / have to выражают необходимость; without it подтверждает обязательность."
+       "why": "Без подписи работа не продолжится. Условие извне выражается через have to.",
+       "rule": "modal-necessity",
+       "cue": "Вырази обязанность, заданную извне."
       },
       {
        "en": "Could you explain this point again, please? I didn’t understand it.",
        "ru": "Не могли бы вы ещё раз объяснить этот пункт? Я не понял.",
-       "why": "Could/Can/Would/Will you... — вежливая просьба."
+       "why": "Говорящий просит объяснить пункт ещё раз. Can, will, could и would передают просьбу разной степени вежливости.",
+       "rule": "modal-request"
       },
       {
        "en": "He can drive confidently now. He passed the test last year.",
        "ru": "Теперь он уверенно водит машину. Он сдал экзамен в прошлом году.",
-       "why": "Can выражает умение; сдача экзамена объясняет навык."
+       "why": "Навык относится к настоящему: теперь он умеет уверенно водить. Поэтому нужно can.",
+       "rule": "modal-ability"
       },
       {
        "en": "You needn't have printed the documents. We only needed digital copies.",
        "ru": "Тебе не нужно было печатать документы. Нам нужны были только электронные копии.",
-       "why": "Needn't have + V3: действие совершено, но было лишним; нужны были только электронные копии."
+       "why": "Документы уже напечатали, хотя нужны были электронные копии. Needn’t сочетается с готовым have printed.",
+       "rule": "modal-no-necessity"
       },
       {
        "en": "She looks relaxed. She must have finished her work. There’s nothing left to do.",
        "ru": "Она выглядит расслабленной. Она, должно быть, закончила работу. Ничего не осталось.",
-       "why": "Must have + V3 — уверенная догадка о прошлом: ничего не осталось."
+       "why": "Расслабленный вид и завершённая работа подсказывают вывод о прошлом. В must have finished слово have уже напечатано.",
+       "rule": "modal-deduction",
+       "cue": "Сделай уверенный вывод о прошлом."
       },
       {
        "en": "You shouldn't ignore customer feedback. It’s crucial for improvement.",
-       "ru": "Нельзя игнорировать отзывы клиентов. Это важно для улучшений.",
-       "why": "Shouldn't / mustn't выражают совет или запрет; причина — важность для улучшений."
+       "ru": "Не стоит игнорировать отзывы клиентов. Они важны для улучшений.",
+       "why": "Польза отзывов объясняет совет не игнорировать их. Подходят shouldn’t и ought not to.",
+       "rule": "modal-advice",
+       "cue": "Дай совет воздержаться от действия."
       },
       {
        "en": "Can I leave a bit earlier today? I’ve completed all my tasks.",
        "ru": "Можно мне сегодня уйти пораньше? Я выполнил все задачи.",
-       "why": "Can/May/Could I... — просьба о разрешении."
+       "why": "Говорящий просит отпустить его раньше. Допустимы can, could и may, в зависимости от степени формальности.",
+       "rule": "modal-permission"
       },
       {
        "en": "He must be under a lot of pressure. His performance has dropped.",
        "ru": "Он, должно быть, под большим давлением. Его результаты упали.",
-       "why": "Must be выражает уверенную догадку: производительность упала."
+       "why": "Падение результатов — признак, по которому делают уверенный вывод о давлении. Его выражает must.",
+       "rule": "modal-deduction"
       }
      ]
     },
     {
      "id": 112,
      "tenses": "",
-     "rule": "modals",
      "choices": [
       "must",
       "can",
@@ -13118,130 +13252,155 @@
       "don't have to",
       "managed to"
      ],
-     "task": "Вставьте подходящий модальный глагол.",
+     "task": "Вставьте подходящую форму из Grammar Book. Учитывайте функцию, время и контекст.",
      "items": [
       "You {||=don't have to|don't need to|needn't} submit the report by noon. The system closes later.",
       "{||=Can|Could|May} I borrow your charger? Mine isn’t working.",
       "She {||=should|ought to} have apologized. Her behavior upset everyone.",
       "He {||=can} play chess very well. He won several tournaments.",
-      "We {||=should|must|have to|need to} reschedule the meeting. Several people are unavailable.",
-      "You {||=mustn't|must not|can't|cannot} enter this section. Authorized staff only.",
+      "We {||=should|ought to|must} reschedule the meeting. Several people are unavailable.",
+      "You {||=mustn't|can't} enter this section. Authorized staff only.",
       "Yesterday I {||=had to} stay home. I had a high fever.",
       "That {||=must} be the reason for the delay. Nothing else explains it.",
       "{||=Could|Can|Would|Will} you lower your voice, please? Others are working.",
       "You {||=don't have to|don't need to|needn't} complete the task today. Tomorrow is also fine.",
       "He {||=must} have locked the door. Everything is secure.",
       "You {||=should|ought to} take regular breaks. It helps concentration.",
-      "She {||=can't|cannot} be at work. Her car isn’t in the parking lot.",
-      "{||=Can|Could|May|Shall} I join you later? I have a call now.",
-      "You {||=shouldn't|mustn't} ignore safety instructions. Accidents may happen.",
-      "We {||=should|must|ought to} review the plan once more. There are still risks.",
-      "He {||=managed to|was able to} fix the issue on his own. No one helped him.",
+      "She {||=can't} be at work. Her car isn’t in the parking lot.",
+      "{||=Can|Could|May} I join you later? I have a call now.",
+      "You {||=mustn't|can't} ignore safety instructions. Accidents may happen.",
+      "We {||=should|ought to|must} review the plan once more. There are still risks.",
+      "He {||=was able to} fix the issue on his own. No one helped him.",
       "You {||=should|ought to} have questioned the decision earlier. Now it’s too late.",
-      "{||=Shall|Can|Could|Should} we move on to the next item? This point is clear."
+      "{||=Shall} we move on to the next item? This point is clear."
      ],
      "notes": [
       {
        "en": "You don't have to submit the report by noon. The system closes later.",
        "ru": "Тебе не нужно сдавать отчёт до полудня. Система закрывается позже.",
-       "why": "Don't have to / needn't — отсутствие необходимости: система закрывается позже."
+       "why": "Система закрывается позже, поэтому сдавать отчёт к полудню необязательно. Подойдут don’t have to, don’t need to и needn’t.",
+       "rule": "modal-no-necessity"
       },
       {
        "en": "Can I borrow your charger? Mine isn’t working.",
        "ru": "Можно одолжить твоё зарядное устройство? Моё не работает.",
-       "why": "Can/Could/May I... — просьба; причина — моё не работает."
+       "why": "Говорящий просит разрешить ему взять зарядку. Подходят can, could и may в зависимости от степени формальности.",
+       "rule": "modal-permission"
       },
       {
        "en": "She should have apologized. Her behavior upset everyone.",
        "ru": "Ей следовало извиниться. Её поведение расстроило всех.",
-       "why": "Should have + V3 — упрёк за прошлое: поведение уже расстроило всех."
+       "why": "Люди уже расстроились. Извиниться следовало раньше: should have apologized или ought to have apologized.",
+       "rule": "modal-criticism"
       },
       {
        "en": "He can play chess very well. He won several tournaments.",
        "ru": "Он очень хорошо играет в шахматы. Он выиграл несколько турниров.",
-       "why": "Can выражает умение; победы в турнирах подтверждают навык."
+       "why": "Победы в турнирах подтверждают нынешнее умение играть в шахматы. Подходит can.",
+       "rule": "modal-ability"
       },
       {
        "en": "We should reschedule the meeting. Several people are unavailable.",
-       "ru": "Нам нужно перенести встречу. Несколько человек недоступны.",
-       "why": "Should / must / have to / need to выражают необходимость; причина — люди недоступны."
+       "ru": "Нам стоит перенести встречу. Несколько человек не смогут прийти.",
+       "why": "Отсутствие нескольких участников — причина предложить перенос. Совет выражают should и ought to, настойчивый совет — must.",
+       "rule": "modal-advice",
+       "cue": "Дай совет."
       },
       {
        "en": "You mustn't enter this section. Authorized staff only.",
        "ru": "Сюда входить нельзя. Только для персонала с допуском.",
-       "why": "Mustn't / can't выражают запрет; Authorized staff only."
+       "why": "Вход только для уполномоченных сотрудников. Запрет выражают mustn’t и can’t.",
+       "rule": "modal-prohibition"
       },
       {
        "en": "Yesterday I had to stay home. I had a high fever.",
        "ru": "Вчера мне пришлось остаться дома. У меня была высокая температура.",
-       "why": "Had to — прошедшее время от have to: yesterday и температура."
+       "why": "Вчера высокая температура вынудила остаться дома. В прошедшем времени нужно had to.",
+       "rule": "modal-necessity"
       },
       {
        "en": "That must be the reason for the delay. Nothing else explains it.",
        "ru": "Это, должно быть, причина задержки. Больше ничего не объясняет.",
-       "why": "Must be выражает уверенную догадку: другого объяснения нет."
+       "why": "Других объяснений нет. Это уверенный вывод, который выражается через must.",
+       "rule": "modal-deduction"
       },
       {
        "en": "Could you lower your voice, please? Others are working.",
        "ru": "Не могли бы вы говорить тише? Другие работают.",
-       "why": "Could/Can/Would/Will you... — вежливая просьба."
+       "why": "Говорящий просит собеседника снизить голос. Подойдут can, will, could и would.",
+       "rule": "modal-request"
       },
       {
        "en": "You don't have to complete the task today. Tomorrow is also fine.",
        "ru": "Тебе не нужно завершать задание сегодня. Завтра тоже подойдёт.",
-       "why": "Don't have to / needn't — отсутствие необходимости: завтра тоже можно."
+       "why": "Сделать задание можно завтра, поэтому сегодня это необязательно. Подходят don’t have to, don’t need to и needn’t.",
+       "rule": "modal-no-necessity"
       },
       {
        "en": "He must have locked the door. Everything is secure.",
        "ru": "Он, должно быть, запер дверь. Всё надёжно закрыто.",
-       "why": "Must have + V3 — уверенная догадка о прошлом: всё закрыто."
+       "why": "Говорящий по признакам делает уверенный вывод, что дверь уже заперли. В must have locked слово have дано.",
+       "rule": "modal-deduction",
+       "cue": "Сделай уверенный вывод о прошлом."
       },
       {
        "en": "You should take regular breaks. It helps concentration.",
        "ru": "Тебе стоит делать регулярные перерывы. Это помогает концентрации.",
-       "why": "Should / ought to даёт совет; обоснование — это помогает концентрации."
+       "why": "Польза для концентрации объясняет совет. Подходят should и ought to.",
+       "rule": "modal-advice"
       },
       {
        "en": "She can't be at work. Her car isn’t in the parking lot.",
        "ru": "Её не может быть на работе. Её машины нет на парковке.",
-       "why": "Can't be выражает уверенность в невозможности: машины нет на парковке."
+       "why": "Отсутствие машины служит признаком для отрицательного вывода. Его выражает can’t.",
+       "rule": "modal-deduction"
       },
       {
        "en": "Can I join you later? I have a call now.",
        "ru": "Можно я присоединюсь к вам позже? Сейчас у меня звонок.",
-       "why": "Can/Could/May/Shall I... — просьба или предложение; причина — звонок."
+       "why": "Говорящий спрашивает, можно ли присоединиться позже. Подходят can, could и may.",
+       "rule": "modal-permission",
+       "cue": "Попроси разрешения для себя."
       },
       {
-       "en": "You shouldn't ignore safety instructions. Accidents may happen.",
+       "en": "You mustn't ignore safety instructions. Accidents may happen.",
        "ru": "Нельзя игнорировать инструкции по безопасности. Могут произойти несчастные случаи.",
-       "why": "Shouldn't / mustn't выражают запрет; причина — возможные несчастные случаи."
+       "why": "Обязательные инструкции по безопасности нельзя игнорировать. Запрет выражают mustn’t и can’t.",
+       "rule": "modal-prohibition",
+       "cue": "Вырази запрет, связанный с требованиями безопасности."
       },
       {
        "en": "We should review the plan once more. There are still risks.",
        "ru": "Нам стоит ещё раз просмотреть план. Риски всё ещё есть.",
-       "why": "Should / must / ought to выражают необходимость; причина — остаются риски."
+       "why": "Сохраняющиеся риски объясняют совет пересмотреть план. Подойдут should, ought to и настойчивое must.",
+       "rule": "modal-advice",
+       "cue": "Дай совет."
       },
       {
-       "en": "He managed to fix the issue on his own. No one helped him.",
+       "en": "He was able to fix the issue on his own. No one helped him.",
        "ru": "Ему удалось самостоятельно устранить проблему. Никто ему не помогал.",
-       "why": "Managed to / was able to — удалось выполнить конкретное действие в прошлом."
+       "why": "Речь об одном успешном действии в прошлом. Его передаёт was able to.",
+       "rule": "modal-ability",
+       "cue": "Вырази способность как успешный результат в конкретной ситуации в прошлом."
       },
       {
        "en": "You should have questioned the decision earlier. Now it’s too late.",
        "ru": "Тебе следовало усомниться в этом решении раньше. Теперь уже поздно.",
-       "why": "Should have + V3 — упрёк за прошлое; now it's too late."
+       "why": "Теперь уже поздно, поэтому речь о том, что следовало сделать раньше. Подходят should have questioned и ought to have questioned.",
+       "rule": "modal-criticism"
       },
       {
        "en": "Shall we move on to the next item? This point is clear.",
        "ru": "Перейдём к следующему пункту? Этот вопрос ясен.",
-       "why": "Shall/Can/Could/Should we... — предложение сделать что-то вместе."
+       "why": "Говорящий предлагает вместе перейти к следующему пункту. Для этого в книге дана формула Shall we…?",
+       "rule": "modal-offer",
+       "cue": "Предложи сделать это вместе по формуле из Grammar Book."
       }
      ]
     },
     {
      "id": 113,
      "tenses": "",
-     "rule": "modals",
      "choices": [
       "must",
       "can",
@@ -13259,129 +13418,158 @@
       "don't have to",
       "managed to"
      ],
-     "task": "Вставьте подходящий модальный глагол.",
+     "task": "Вставьте подходящую форму из Grammar Book. Учитывайте функцию, время и контекст.",
      "items": [
-      "You {||=must|have to} wear a helmet on this site. Safety regulations apply.",
+      "You {||=have to} wear a helmet on this site. Safety regulations apply.",
       "He {||=must} be familiar with the system. He helped design it.",
-      "{||=Shall|Should|Can|May} I take notes during the call? It’s important.",
+      "{||=Can|Could|May} I take notes during the call? It’s important.",
       "You {||=should|ought to} have informed the team earlier. Now everyone is confused.",
       "We {||=had to} change our plans yesterday. The weather was terrible.",
-      "You {||=shouldn't|mustn't} raise personal issues in public. It’s unprofessional.",
+      "You {||=shouldn't|ought not to} raise personal issues in public. It’s unprofessional.",
       "She {||=can} sing beautifully. She trained at a conservatory.",
-      "{||=Shall|Should|Can|Could} we postpone the discussion? Not everyone is ready.",
+      "{||=Shall} we postpone the discussion? Not everyone is ready.",
       "He {||=must} have misunderstood the instructions. His actions don’t match them.",
       "You {||=don't have to|don't need to|needn't} bring any documents today. Everything is online.",
-      "That {||=can't|cannot} be the final version. It still has draft notes.",
-      "You {||=should|must|ought to} seek professional advice. This issue is serious.",
+      "That {||=can't} be the final version. It still has draft notes.",
+      "You {||=should|ought to|must} seek professional advice. This issue is serious.",
       "{||=Could|Can|Would|Will} you confirm your attendance by email? We need a headcount.",
       "She {||=can} drive long distances now. She’s very confident.",
-      "You {||=mustn't|must not|can't} ignore company policies. They are binding.",
+      "You {||=mustn't|can't} ignore company policies. They are binding.",
       "He {||=must} be under stress. His behavior has changed.",
-      "I {||=managed to|was able to} solve the issue without help. It took me all day.",
-      "{||=Shall|Should} I arrange the files alphabetically? Would that be better?",
+      "I {||=was able to} solve the issue without help. It took me all day.",
+      "{||=Shall} I arrange the files alphabetically? Would that be better?",
       "You {||=should|ought to} have checked the source. The data is unreliable.",
-      "We {||=will be able to|can|will} finalize the decision tomorrow. All information will be available."
+      "We {||=will be able to|can} finalize the decision tomorrow. All information will be available."
      ],
      "notes": [
       {
-       "en": "You must wear a helmet on this site. Safety regulations apply.",
+       "en": "You have to wear a helmet on this site. Safety regulations apply.",
        "ru": "На этой стройплощадке необходимо носить каску. Действуют правила безопасности.",
-       "why": "must / have to выражает обязанность по правилам: указание на safety regulations показывает, что это требование, а не совет."
+       "why": "Каску требуют правила объекта. Внешнюю обязанность выражает have to.",
+       "rule": "modal-necessity",
+       "cue": "Вырази обязанность, заданную извне."
       },
       {
        "en": "He must be familiar with the system. He helped design it.",
        "ru": "Он, должно быть, хорошо знаком с этой системой. Он помогал её разрабатывать.",
-       "why": "must выражает уверенное предположение: он участвовал в разработке, значит, почти наверняка знает систему."
+       "why": "Участие в разработке даёт основание уверенно заключить, что он знает систему. Это значение must.",
+       "rule": "modal-deduction"
       },
       {
-       "en": "Shall I take notes during the call? It’s important.",
+       "en": "Can I take notes during the call? It’s important.",
        "ru": "Мне вести записи во время звонка? Это важно.",
-       "why": "Shall I — предложение «мне сделать…?»; Can I / May I — просьба о разрешении. Здесь подходят оба смысла."
+       "why": "Говорящий спрашивает разрешения делать заметки. Подходят can, could и may в зависимости от степени формальности.",
+       "rule": "modal-permission",
+       "cue": "Попроси разрешения делать заметки."
       },
       {
        "en": "You should have informed the team earlier. Now everyone is confused.",
        "ru": "Тебе следовало раньше сообщить команде. Теперь все в замешательстве.",
-       "why": "should / ought to + have V3 — упрёк за невыполненное действие в прошлом; последствие (все в замешательстве) показывает сожаление."
+       "why": "Команда уже запуталась. Предупредить её следовало раньше: should have informed или ought to have informed.",
+       "rule": "modal-criticism"
       },
       {
        "en": "We had to change our plans yesterday. The weather was terrible.",
        "ru": "Нам пришлось изменить планы вчера. Погода была ужасной.",
-       "why": "Обязанность в прошлом выражается через had to (прошедшая форма have to); маркер yesterday указывает на прошлое, причина — плохая погода."
+       "why": "Погода вынудила изменить планы вчера. Прошедшую необходимость выражает had to.",
+       "rule": "modal-necessity"
       },
       {
        "en": "You shouldn't raise personal issues in public. It’s unprofessional.",
-       "ru": "Не следует поднимать личные вопросы публично. Это непрофессионально.",
-       "why": "shouldn't / mustn't выражает запрет или совет не делать: публичное обсуждение личного названо непрофессиональным."
+       "ru": "Не стоит поднимать личные вопросы публично. Это непрофессионально.",
+       "why": "Неуместность публичного обсуждения личных вопросов объясняет совет. Подходят shouldn’t и ought not to.",
+       "rule": "modal-advice",
+       "cue": "Дай совет воздержаться от действия."
       },
       {
        "en": "She can sing beautifully. She trained at a conservatory.",
        "ru": "Она умеет красиво петь. Она училась в консерватории.",
-       "why": "can выражает умение, приобретённое навыком: обучение в консерватории объясняет способность."
+       "why": "Учёба в консерватории объясняет нынешнее умение петь. Подходит can.",
+       "rule": "modal-ability"
       },
       {
        "en": "Shall we postpone the discussion? Not everyone is ready.",
        "ru": "Может, отложим обсуждение? Не все готовы.",
-       "why": "Shall / Should / Can / Could we — предложение сделать что-то вместе; причина — не все готовы."
+       "why": "Говорящий предлагает вместе отложить обсуждение. Формула предложения — Shall we…?",
+       "rule": "modal-offer",
+       "cue": "Предложи сделать это вместе по формуле из Grammar Book."
       },
       {
        "en": "He must have misunderstood the instructions. His actions don’t match them.",
        "ru": "Он, должно быть, неверно понял инструкции. Его действия им не соответствуют.",
-       "why": "must have + V3 — уверенный вывод о прошлом: действия не совпадают с инструкциями, значит, он их, скорее всего, неверно понял."
+       "why": "Несоответствие между действиями и инструкциями служит основанием для вывода о прошлом. В must have misunderstood слово have уже дано.",
+       "rule": "modal-deduction",
+       "cue": "Сделай уверенный вывод о прошлом."
       },
       {
        "en": "You don't have to bring any documents today. Everything is online.",
        "ru": "Тебе не нужно приносить документы сегодня. Всё есть онлайн.",
-       "why": "don't have to / don't need to / needn't выражает отсутствие необходимости: всё доступно онлайн, поэтому документы не нужны."
+       "why": "Документы доступны онлайн, поэтому приносить их необязательно. Подходят don’t have to, don’t need to и needn’t.",
+       "rule": "modal-no-necessity"
       },
       {
        "en": "That can't be the final version. It still has draft notes.",
        "ru": "Это не может быть окончательная версия. В ней ещё есть пометки черновика.",
-       "why": "can't / cannot выражает уверенность, что что-то невозможно: пометки черновика противоречат версии «окончательная»."
+       "why": "Черновые заметки дают основание исключить, что это финальная версия. Это вывод с can’t.",
+       "rule": "modal-deduction"
       },
       {
        "en": "You should seek professional advice. This issue is serious.",
        "ru": "Тебе следует обратиться за профессиональной консультацией. Этот вопрос серьёзный.",
-       "why": "should / must / ought to выражает совет или настоятельную рекомендацию: серьёзность вопроса объясняет необходимость."
+       "why": "Серьёзность вопроса объясняет совет обратиться за помощью. Should и ought to — обычный совет, must — настойчивый.",
+       "rule": "modal-advice",
+       "cue": "Дай совет."
       },
       {
        "en": "Could you confirm your attendance by email? We need a headcount.",
        "ru": "Не могли бы вы подтвердить своё присутствие по электронной почте? Нам нужно знать число участников.",
-       "why": "Could / Can / Would / Will you — вежливая просьба; такие модальные глаголы используются в вопросах-просьбах."
+       "why": "Говорящий просит собеседника подтвердить участие. Подойдут can, will, could и would.",
+       "rule": "modal-request"
       },
       {
        "en": "She can drive long distances now. She’s very confident.",
        "ru": "Теперь она может ездить на дальние расстояния. Она очень уверена в себе.",
-       "why": "can выражает умение или способность в настоящем; now и уверенность показывают, что она теперь способна это делать."
+       "why": "Now указывает на общую способность в настоящем. Её выражает can.",
+       "rule": "modal-ability"
       },
       {
        "en": "You mustn't ignore company policies. They are binding.",
        "ru": "Нельзя игнорировать корпоративные правила. Они обязательны.",
-       "why": "mustn't / must not выражает запрет; can't тоже возможно как неразрешение. Причина — правила обязательны."
+       "why": "Корпоративные правила обязательны. Запрет их игнорировать передают mustn’t и can’t.",
+       "rule": "modal-prohibition"
       },
       {
        "en": "He must be under stress. His behavior has changed.",
        "ru": "Он, должно быть, в стрессе. Его поведение изменилось.",
-       "why": "must выражает уверенное предположение: изменившееся поведение — основание для вывода."
+       "why": "Изменение поведения служит признаком для уверенного вывода. Здесь must означает «должно быть».",
+       "rule": "modal-deduction"
       },
       {
-       "en": "I managed to solve the issue without help. It took me all day.",
+       "en": "I was able to solve the issue without help. It took me all day.",
        "ru": "Я сумел решить проблему без посторонней помощи. На это ушёл целый день.",
-       "why": "managed to / was able to — удалось выполнить конкретное действие в прошлом; результат достигнут, на это ушёл целый день."
+       "why": "В этой ситуации проблему удалось решить. I was able to передаёт этот достигнутый результат.",
+       "rule": "modal-ability",
+       "cue": "Вырази способность как успешный результат в конкретной ситуации в прошлом."
       },
       {
        "en": "Shall I arrange the files alphabetically? Would that be better?",
        "ru": "Мне разложить файлы по алфавиту? Так будет лучше?",
-       "why": "Shall / Should I — предложение выполнить действие и вопрос о том, нужно ли оно; следующий вопрос показывает, что спрашивают совета."
+       "why": "Говорящий предлагает сам разложить файлы. Формула предложения своего действия — Shall I…?",
+       "rule": "modal-offer",
+       "cue": "Предложи сделать это для собеседника по формуле из Grammar Book."
       },
       {
        "en": "You should have checked the source. The data is unreliable.",
        "ru": "Тебе следовало проверить источник. Данные ненадёжны.",
-       "why": "should / ought to + have V3 — упрёк за невыполненное действие в прошлом; последствие — ненадёжные данные."
+       "why": "Ненадёжные данные показывают, что источник следовало проверить. Подходят should have checked и ought to have checked.",
+       "rule": "modal-criticism"
       },
       {
        "en": "We will be able to finalize the decision tomorrow. All information will be available.",
        "ru": "Мы сможем окончательно принять решение завтра. Вся информация будет доступна.",
-       "why": "will be able to выражает способность в будущем; маркер tomorrow и will be available показывают, что это произойдёт завтра."
+       "why": "Информация будет доступна завтра. Будущую возможность передают will be able to или can с указанным временем.",
+       "rule": "modal-ability",
+       "cue": "Покажи, что завтра появится возможность это сделать."
       }
      ]
     }

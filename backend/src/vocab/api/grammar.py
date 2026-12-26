@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 
-from .. import enrich, grammar, repo
+from .. import classwork, enrich, grammar, repo
 from ..config import settings
 from ..grammar import pdf
 from . import schemas
@@ -108,11 +108,34 @@ async def recheck(
     sentence = grammar.plain(item.text)
     if item.slots > 1:
         sentence += f" (проверяем пропуск №{body.slot + 1})"
+    content = grammar.content()
+    task = content.exercises[item.exercise]
+    key = body.key
+    book_verdict = None
+    if item.cue:
+        task += f" {item.cue}"
+    if item.rule:
+        rule = content.rules[item.rule]
+        task += (f"\nФункция из Grammar Book: {rule['title']}. Правило: {rule['text']} "
+                 f"Формула: {rule['formula']}. Смысл в этом задании: {item.why}\n"
+                 "Засчитывай форму, если она выполняет указанную функцию в этом контексте.")
+        code = grammar.SLOT.findall(item.text)[body.slot][2]
+        if code.startswith("="):
+            key = code[1:].split("|")
+            match = classwork.norm(answer) in {classwork.norm(option) for option in key}
+            book_verdict = schemas.RecheckOut(ok=match, why=item.why)
+            if match:
+                return book_verdict
+            task += " Объясни, почему ответ ученика отличается от утверждённых форм ключа для этой функции."
     try:
-        verdict = await enrich.recheck(settings(), grammar.content().exercises[item.exercise],
-                                       sentence, body.key, answer)
+        verdict = await enrich.recheck(settings(), task, sentence, key, answer)
     except enrich.EnrichError as exc:
+        if book_verdict is not None:
+            return book_verdict
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "ИИ не ответил, попробуй ещё раз") from exc
+    if book_verdict is not None:
+        # Модель объясняет ответ, а ключ из книги задаёт результат проверки.
+        return book_verdict if verdict["ok"] or not verdict["why"] else schemas.RecheckOut(**verdict)
     if verdict["ok"]:
         async with request.app.state.pool.acquire() as conn:
             scope = None if settings().is_admin(who.tg_id) else user_id

@@ -175,6 +175,8 @@ export interface ExerciseData {
 export interface Note {
   ru: string;
   why: string;
+  rule?: string;
+  cue?: string;
 }
 
 export interface TopicData {

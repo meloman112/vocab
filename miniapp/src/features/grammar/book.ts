@@ -116,6 +116,7 @@ export function pdfExercises(book: Book, exIds: number[], results: Record<string
           before += answer;
           return { answer };
         });
+        if (item.note?.cue) parts.push({ text: ` (${item.note.cue})` });
         return { n: item.n, done: !!r, parts };
       }),
     };

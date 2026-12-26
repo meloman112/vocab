@@ -420,7 +420,7 @@ class Recheck(BaseModel):
     item: str = Field(pattern=r"^\d{1,3}-\d{1,3}$")
     slot: int = Field(ge=0, le=30)
     answer: str = Field(min_length=1, max_length=100)
-    # Ключ строит движок мини-аппа, у сервера его нет.
+    # Ключ из движка мини-аппа для заданий без готовых вариантов на сервере.
     key: list[str] = Field(min_length=1, max_length=10)
 
 

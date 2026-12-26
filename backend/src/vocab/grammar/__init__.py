@@ -1,8 +1,7 @@
 """Тетрадь по грамматике: упражнения из книги учителя.
 
-Ключи ответов здесь не считаются: их строит движок мини-аппа из кода
-пропуска (C3, SP, =had…). Серверу нужно знать только, какие задания
-существуют и сколько в них пропусков, — чтобы не принимать мусор.
+Ключи по временам строит мини-апп. Для заданий с правилом из Grammar Book
+сервер использует это правило и ручные варианты при перепроверке ответа.
 """
 
 import gzip
@@ -29,6 +28,8 @@ class Item:
     en: str
     ru: str
     why: str
+    rule: str | None = None
+    cue: str | None = None
 
 
 @dataclass(frozen=True)
@@ -39,6 +40,7 @@ class Content:
     etag: str
     items: dict[str, Item]
     exercises: dict[int, str]
+    rules: dict[str, dict[str, str]]
 
 
 @lru_cache
@@ -55,11 +57,11 @@ def content() -> Content:
                 # Ключ — как в прежнем мини-аппе: упражнение и индекс с нуля.
                 key = f"{ex['id']}-{i}"
                 items[key] = Item(key, ex["id"], i + 1, len(SLOT.findall(text)), topic["id"], text,
-                                  note["en"], note["ru"], note["why"])
+                                  note["en"], note["ru"], note["why"], note.get("rule"), note.get("cue"))
     # Отдаём одними и теми же байтами: ETag избавляет телефон от повторной
     # загрузки ~400 КБ при каждом открытии тетради.
     etag = '"' + hashlib.sha256(raw).hexdigest()[:16] + '"'
-    return Content(raw, gzip.compress(raw), etag, items, exercises)
+    return Content(raw, gzip.compress(raw), etag, items, exercises, data["rules"])
 
 
 def plain(text: str) -> str:

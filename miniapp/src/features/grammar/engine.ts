@@ -2,8 +2,7 @@
  * Движок тетради: ключи, плитки и разбор ошибок. Чистые функции без DOM —
  * их же гоняет scripts/grammar-keys.ts, чтобы ключи проверялись до выкатки.
  *
- * Ответ на пропуск не хранится в данных, а строится из глагола, времени и
- * лица: так ключ и разбор ошибки не могут разойтись.
+ * Ответ строится из глагола, времени и лица или задаётся вручную.
  *
  * Пропуск в задании: {подлежащее или наречие|что в скобках|код}.
  *   Код времени и лица: C3, SP, D1…
@@ -300,10 +299,11 @@ export function parseSlot(
 /** Плитки для ручного ответа: варианты из задания или слова ответа и ловушки. */
 function manualTiles(slot: Slot, choices: string[]): string[] {
   const need = norm(slot.ans[0]!, slot.commas).split(' ');
-  if (choices.length && need.length <= 3) {
-    // Варианты задания (who / which / that…) и есть плитки: ответ из них собирается.
-    const pool = choices.flatMap((c) => norm(c).split(' '));
-    return [...new Set([...need, ...pool])];
+  if (choices.length) {
+    // Плитки должны покрывать и разрешённые варианты, которых нет в общем наборе упражнения.
+    const solutions = slot.ans.flatMap((answer) => norm(answer, slot.commas).split(' '));
+    const pool = choices.flatMap((choice) => norm(choice).split(' '));
+    return [...new Set([...solutions, ...pool])];
   }
   const pool = [...need];
   const add = (w: string) => { if (!pool.includes(w)) pool.push(w); };

@@ -42,12 +42,13 @@ for (const topic of content.topics) {
           const d = diagnose(o, slot);
           if (d.ok) problems.push(`${where}: diagnose принял «${o}»`);
         }
-        // Плитками ответ должен собираться: все его слова есть среди плиток.
-        const need = norm(slot.ans[0]!, slot.commas).split(' ');
+        // Для модальных глаголов все варианты из книги должны собираться плитками.
+        const tileAnswers = topic.id === 'modals' ? slot.ans : slot.ans.slice(0, 1);
         const tiles = new Set(slot.tiles);
-        const lost = need.filter((w) => !tiles.has(w));
-        if (lost.length)
-          problems.push(`${where}: плитками не собрать «${slot.ans[0]}» — нет ${lost.join(', ')}`);
+        for (const answer of tileAnswers) {
+          const lost = norm(answer, slot.commas).split(' ').filter((word) => !tiles.has(word));
+          if (lost.length) problems.push(`${where}: плитками не собрать «${answer}» — нет ${lost.join(', ')}`);
+        }
       }
     });
   }
